@@ -20,6 +20,10 @@ class TtsAlertManager(context: Context) : AutoCloseable {
             "com.xiaomi.mibrain.speech",
             "com.svox.pico"
         )
+
+        /** 跨实例时间戳：最近一次高优先级（避障/交互）播报时刻，低优先级播报据此避让。 */
+        @Volatile
+        var lastHighPriorityAt: Long = 0L
     }
 
     private data class PendingSpeech(val key: String, val text: String)
@@ -164,6 +168,36 @@ class TtsAlertManager(context: Context) : AutoCloseable {
         return speakInternal(key, text)
     }
 
+    /**
+     * 低优先级播报（主动提醒等非避障内容）：
+     * 用 QUEUE_ADD 排在当前播报之后，且避障播报（QUEUE_FLUSH）会清掉排队内容——导盲永远优先；
+     * 高优先级播报 10 秒内不插话（跨实例靠 companion 时间戳避让）。
+     */
+    fun speakLowPriority(text: String, key: String = text): Boolean {
+        if (text.isBlank()) return false
+        if (!isReady) return false
+        return try {
+            val engine = textToSpeech ?: return false
+            val sinceHigh = System.currentTimeMillis() - lastHighPriorityAt
+            if (engine.isSpeaking || sinceHigh < 10_000L) {
+                // 避障/交互播报进行中或刚结束：购物提议延后不播（通知栏里仍可读）
+                Log.i(TAG, "低优先级播报延后（高优先级播报占用中）: $text")
+                return false
+            }
+            val result = engine.speak(text, TextToSpeech.QUEUE_ADD, null, key)
+            if (result == TextToSpeech.SUCCESS) {
+                Log.i(TAG, "Low-priority speaking: $text")
+                true
+            } else {
+                Log.w(TAG, "Low-priority speak failed: $text (code=$result)")
+                false
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "Low-priority speak exception: $text", e)
+            false
+        }
+    }
+
     private fun speakInternal(key: String, text: String): Boolean {
         return try {
             val engine = textToSpeech ?: return false
@@ -171,6 +205,7 @@ class TtsAlertManager(context: Context) : AutoCloseable {
             lastSpokenAt[key] = now
             lastSpokenAt["__global__"] = now
             lastSpokenText[key] = text
+            lastHighPriorityAt = now
             val result = engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, key)
             if (result == TextToSpeech.SUCCESS) {
                 lastSpeakError = null

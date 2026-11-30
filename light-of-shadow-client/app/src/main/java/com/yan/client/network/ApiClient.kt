@@ -449,6 +449,34 @@ object ApiClient {
         return get("/shop/products/$id", getAuthHeaders())
     }
 
+    // ===================== Proactive Endpoints =====================
+
+    /**
+     * GET /api/shoppingguide/proactive/pending 拉取未读主动提议
+     */
+    @Throws(Exception::class)
+    fun getProactivePending(limit: Int = 10): ApiResponse {
+        return get("/shoppingguide/proactive/pending?limit=$limit", getAuthHeaders())
+    }
+
+    /**
+     * POST /api/shoppingguide/proactive/{signalId}/confirm 确认提议（幂等）
+     */
+    @Throws(Exception::class)
+    fun confirmProactive(signalId: String, actionId: String): ApiResponse {
+        val body = JSONObject()
+        body.put("actionId", actionId)
+        return post("/shoppingguide/proactive/$signalId/confirm", body, getAuthHeaders())
+    }
+
+    /**
+     * POST /api/shoppingguide/proactive/{signalId}/dismiss 忽略提议
+     */
+    @Throws(Exception::class)
+    fun dismissProactive(signalId: String): ApiResponse {
+        return post("/shoppingguide/proactive/$signalId/dismiss", JSONObject(), getAuthHeaders())
+    }
+
     // ===================== Utility Methods =====================
 
     /**
