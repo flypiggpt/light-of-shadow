@@ -23,6 +23,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -56,6 +57,7 @@ import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.yan.client.R
 import com.yan.client.network.ApiClient
+import com.yan.client.proactive.ProactiveManager
 import com.yan.client.ui.theme.DarkGoldBackground
 import com.yan.client.ui.theme.DarkGoldCard
 import com.yan.client.ui.theme.DarkGoldHighlight
@@ -63,6 +65,7 @@ import com.yan.client.ui.theme.DarkGoldPrimary
 import com.yan.client.ui.theme.DarkGoldTextPrimary
 import com.yan.client.ui.theme.DarkGoldTextSecondary
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -166,12 +169,46 @@ fun ShopScreen(
     var guideMessages by remember { mutableStateOf(emptyList<GuideMessage>()) }
     var guideRecommendations by remember { mutableStateOf(emptyList<GuideRecommendation>()) }
     var guideActions by remember { mutableStateOf(emptyList<GuideAction>()) }
+    // 误操作守护等主动提议卡片（非模态展示）
+    var proactiveCard by remember { mutableStateOf<ProactiveManager.ProactiveProposal?>(null) }
 
     suspend fun showMessage(message: String) {
         if (AppSettings.ttsEnabled) {
             ttsAlertManager.speakNow(message)
         }
         snackbarHostState.showSnackbar(message)
+    }
+
+    /**
+     * 下单后拉取主动提议（误操作守护 DUP_ORDER 等）：
+     * 命中的提议以非模态卡片展示，用户点按钮确认/忽略。
+     * 用 fetchPending 而不是 dispatchPending：卡片展示不受通知去重影响
+     * （通知可能已被轮询发出，卡片仍要能显示）。
+     */
+    fun fetchProactiveCard() {
+        scope.launch {
+            try {
+                var proposal: ProactiveManager.ProactiveProposal? = null
+                repeat(3) { attempt ->
+                    if (attempt > 0) delay(1500)
+                    val pending = withContext(Dispatchers.IO) {
+                        ProactiveManager.fetchPending()
+                    }
+                    proposal = pending.firstOrNull { it.type == "DUP_ORDER" }
+                        ?: pending.firstOrNull()
+                    if (proposal != null) return@repeat
+                }
+                proactiveCard = proposal
+            } catch (e: Exception) {
+                Log.w("ShopScreen", "fetchProactiveCard failed: ${e.message}")
+            }
+        }
+    }
+
+    // 进商城时拉一次未处理提议（下单流程会再拉一次）
+    LaunchedEffect(Unit) {
+        delay(800)
+        fetchProactiveCard()
     }
 
     fun refreshProducts() {
@@ -392,6 +429,7 @@ fun ShopScreen(
                     if (!orderId.isNullOrBlank()) {
                         loadOrderDetail(orderId)
                     }
+                    fetchProactiveCard()
                 } else {
                     showMessage(resp.message ?: "下单失败")
                 }
@@ -499,6 +537,7 @@ fun ShopScreen(
                     currentTab = ShopTab.Orders
                     refreshCart()
                     refreshOrders()
+                    fetchProactiveCard()
                 } else {
                     showMessage(resp.message ?: "下单失败 (code=${resp.code})")
                 }
@@ -730,6 +769,33 @@ fun ShopScreen(
                 currentTab = currentTab,
                 onSelect = { currentTab = it }
             )
+
+            // 主动提议卡片（非模态）：覆盖在任何子页面之上，下单后立刻可见
+            proactiveCard?.let { proposal ->
+                ProactiveProposalCard(
+                    proposal = proposal,
+                    onConfirm = { actionId ->
+                        scope.launch {
+                            val reply = withContext(Dispatchers.IO) {
+                                ProactiveManager.confirm(proposal.signalId, actionId)
+                            }
+                            proactiveCard = null
+                            showMessage(reply.ifBlank { "已处理" })
+                            refreshOrders()
+                            orderDetail?.orderId?.let { loadOrderDetail(it) }
+                        }
+                    },
+                    onDismiss = {
+                        scope.launch {
+                            withContext(Dispatchers.IO) {
+                                ProactiveManager.dismiss(proposal.signalId)
+                            }
+                            proactiveCard = null
+                            showMessage("已忽略该提醒")
+                        }
+                    }
+                )
+            }
 
             // 子页面优先显示
             when (subRoute) {
@@ -1377,6 +1443,40 @@ private fun CartList(
                         text = stringResource(R.string.shop_checkout_button),
                         onClick = onCheckout
                     )
+                }
+            }
+        }
+    }
+}
+
+/**
+ * 主动提议卡片（非模态）：误操作守护等下单后提议。
+ * 大按钮、TalkBack 可读；确认/忽略均回执后消失，绝不弹窗打断。
+ */
+@Composable
+private fun ProactiveProposalCard(
+    proposal: ProactiveManager.ProactiveProposal,
+    onConfirm: (String) -> Unit,
+    onDismiss: () -> Unit
+) {
+    GoldCard {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(
+                text = proposal.message,
+                color = DarkGoldTextPrimary,
+                style = MaterialTheme.typography.bodyLarge
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                proposal.actions.forEach { action ->
+                    Button(
+                        onClick = { onConfirm(action.actionId) },
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text(action.label)
+                    }
+                }
+                OutlinedButton(onClick = onDismiss, modifier = Modifier.weight(1f)) {
+                    Text("忽略")
                 }
             }
         }

@@ -1,10 +1,14 @@
 package com.yan.client
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -13,6 +17,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import com.yan.client.audio.TtsAlertManager
+import com.yan.client.proactive.ProactiveManager
 import com.yan.client.ui.guide.GuideScreen
 import com.yan.client.ui.login.ForgotPasswordScreen
 import com.yan.client.ui.login.LoginScreen
@@ -23,6 +29,7 @@ import com.yan.client.network.TokenStore
 import com.yan.client.settings.AppSettings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import com.yan.client.ui.settings.SettingsScreen
 import com.yan.client.ui.shop.ShopScreen
@@ -39,10 +46,20 @@ private enum class AuthRoute {
 }
 
 class MainActivity : ComponentActivity() {
+
+    /** 主动提醒轮询用的低优先级 TTS 实例（导盲播报优先级更高，见 speakLowPriority） */
+    private val proactiveTts: TtsAlertManager by lazy { TtsAlertManager(applicationContext) }
+
+    private val notificationPermissionLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         AppSettings.init(applicationContext)
+        ProactiveManager.ensureChannel(applicationContext)
+        requestNotificationPermissionIfNeeded()
+        startProactivePolling()
         setContent {
             ClientTheme(darkTheme = false, dynamicColor = false) {
                 var route by remember {
@@ -160,6 +177,37 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    private fun requestNotificationPermissionIfNeeded() {
+        if (Build.VERSION.SDK_INT >= 33 &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+            != PackageManager.PERMISSION_GRANTED
+        ) {
+            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
+
+    /**
+     * 主动提醒轮询：进前台立即拉一次，之后每 5 分钟一轮。
+     * 未登录直接跳过；拉取失败静默（网络波动不打扰用户）。
+     */
+    private fun startProactivePolling() {
+        CoroutineScope(Dispatchers.IO).launch {
+            while (true) {
+                if (!TokenStore.accessToken.isNullOrBlank()) {
+                    runCatching {
+                        ProactiveManager.dispatchPending(applicationContext, proactiveTts)
+                    }
+                }
+                delay(5 * 60 * 1000L)
+            }
+        }
+    }
+
+    override fun onDestroy() {
+        proactiveTts.close()
+        super.onDestroy()
     }
 }
 

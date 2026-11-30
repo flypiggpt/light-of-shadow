@@ -11,7 +11,7 @@ import org.springframework.transaction.event.TransactionalEventListener;
 import org.yan.lightofshadowbackend.common.event.OrderCreatedEvent;
 
 /**
- * S2 误操作守护：下单事务提交后异步立即检测，不等定时扫描——
+ * S2 误操作守护：下单事务提交后异步立即检测并派发，不等定时扫描——
  * 要抢在用户支付前开口，晚几分钟就失去意义。
  */
 @Component
@@ -20,9 +20,11 @@ public class ProactiveOrderListener {
     private static final Logger log = LoggerFactory.getLogger(ProactiveOrderListener.class);
 
     private final ProactiveSignalScanner scanner;
+    private final ProactiveService proactiveService;
 
-    public ProactiveOrderListener(ProactiveSignalScanner scanner) {
+    public ProactiveOrderListener(ProactiveSignalScanner scanner, ProactiveService proactiveService) {
         this.scanner = scanner;
+        this.proactiveService = proactiveService;
     }
 
     @Async
@@ -31,7 +33,9 @@ public class ProactiveOrderListener {
         try {
             int created = scanner.checkDuplicateOrder(event.userId(), event.orderId(), Instant.now());
             if (created > 0) {
-                log.info("误操作守护信号已落库 orderId={}", event.orderId());
+                // 立即派发：事件驱动链路不等 5 分钟扫描轮次
+                proactiveService.dispatchPending(Instant.now());
+                log.info("误操作守护信号已落库并派发 orderId={}", event.orderId());
             }
         } catch (Exception e) {
             // 守护检测失败不影响下单主流程
