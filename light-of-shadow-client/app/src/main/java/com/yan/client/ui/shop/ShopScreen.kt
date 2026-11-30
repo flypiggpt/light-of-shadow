@@ -169,7 +169,7 @@ fun ShopScreen(
     var guideMessages by remember { mutableStateOf(emptyList<GuideMessage>()) }
     var guideRecommendations by remember { mutableStateOf(emptyList<GuideRecommendation>()) }
     var guideActions by remember { mutableStateOf(emptyList<GuideAction>()) }
-    // 误操作守护等主动提议卡片（下单结果页非模态展示）
+    // 误操作守护等主动提议卡片（非模态展示）
     var proactiveCard by remember { mutableStateOf<ProactiveManager.ProactiveProposal?>(null) }
 
     suspend fun showMessage(message: String) {
@@ -181,8 +181,9 @@ fun ShopScreen(
 
     /**
      * 下单后拉取主动提议（误操作守护 DUP_ORDER 等）：
-     * 命中的提议以非模态卡片展示在订单页顶部，用户点按钮确认/忽略。
-     * 服务端检测是下单后异步跑的，这里稍候重试几轮避免抢跑。
+     * 命中的提议以非模态卡片展示，用户点按钮确认/忽略。
+     * 用 fetchPending 而不是 dispatchPending：卡片展示不受通知去重影响
+     * （通知可能已被轮询发出，卡片仍要能显示）。
      */
     fun fetchProactiveCard() {
         scope.launch {
@@ -190,11 +191,11 @@ fun ShopScreen(
                 var proposal: ProactiveManager.ProactiveProposal? = null
                 repeat(3) { attempt ->
                     if (attempt > 0) delay(1500)
-                    val fresh = withContext(Dispatchers.IO) {
-                        ProactiveManager.dispatchPending(appContext, ttsAlertManager)
+                    val pending = withContext(Dispatchers.IO) {
+                        ProactiveManager.fetchPending()
                     }
-                    proposal = fresh.firstOrNull { it.type == "DUP_ORDER" }
-                        ?: fresh.firstOrNull()
+                    proposal = pending.firstOrNull { it.type == "DUP_ORDER" }
+                        ?: pending.firstOrNull()
                     if (proposal != null) return@repeat
                 }
                 proactiveCard = proposal
@@ -202,6 +203,12 @@ fun ShopScreen(
                 Log.w("ShopScreen", "fetchProactiveCard failed: ${e.message}")
             }
         }
+    }
+
+    // 进商城时拉一次未处理提议（下单流程会再拉一次）
+    LaunchedEffect(Unit) {
+        delay(800)
+        fetchProactiveCard()
     }
 
     fun refreshProducts() {
@@ -763,6 +770,33 @@ fun ShopScreen(
                 onSelect = { currentTab = it }
             )
 
+            // 主动提议卡片（非模态）：覆盖在任何子页面之上，下单后立刻可见
+            proactiveCard?.let { proposal ->
+                ProactiveProposalCard(
+                    proposal = proposal,
+                    onConfirm = { actionId ->
+                        scope.launch {
+                            val reply = withContext(Dispatchers.IO) {
+                                ProactiveManager.confirm(proposal.signalId, actionId)
+                            }
+                            proactiveCard = null
+                            showMessage(reply.ifBlank { "已处理" })
+                            refreshOrders()
+                            orderDetail?.orderId?.let { loadOrderDetail(it) }
+                        }
+                    },
+                    onDismiss = {
+                        scope.launch {
+                            withContext(Dispatchers.IO) {
+                                ProactiveManager.dismiss(proposal.signalId)
+                            }
+                            proactiveCard = null
+                            showMessage("已忽略该提醒")
+                        }
+                    }
+                )
+            }
+
             // 子页面优先显示
             when (subRoute) {
                 "product_detail" -> ProductDetailContent(
@@ -908,31 +942,6 @@ fun ShopScreen(
                 }
 
                 ShopTab.Orders -> {
-                    proactiveCard?.let { proposal ->
-                        ProactiveProposalCard(
-                            proposal = proposal,
-                            onConfirm = { actionId ->
-                                scope.launch {
-                                    val reply = withContext(Dispatchers.IO) {
-                                        ProactiveManager.confirm(proposal.signalId, actionId)
-                                    }
-                                    proactiveCard = null
-                                    showMessage(reply.ifBlank { "已处理" })
-                                    refreshOrders()
-                                    orderDetail?.orderId?.let { loadOrderDetail(it) }
-                                }
-                            },
-                            onDismiss = {
-                                scope.launch {
-                                    withContext(Dispatchers.IO) {
-                                        ProactiveManager.dismiss(proposal.signalId)
-                                    }
-                                    proactiveCard = null
-                                    showMessage("已忽略该提醒")
-                                }
-                            }
-                        )
-                    }
                     OrderList(
                         orders = orders,
                         onRefresh = { refreshOrders() },
