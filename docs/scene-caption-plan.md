@@ -1,6 +1,6 @@
 # 首页对话助手、拍照识物与共享记忆
 
-状态为功能分支联调。Android、Java、Python 的现行契约见 [首页助手 API](api/assistant_api.md)。以下为产品设计和验收目标。
+状态：已实施并合并（PR #47）。Android、Java、Python 的现行契约见 [首页助手 API](api/assistant_api.md)。以下为产品设计和验收目标。
 
 ## 1. 用户从哪里开始
 
@@ -53,9 +53,9 @@ Android 两个识图入口从同一个按账号管理的首页会话状态取得
 | 客户端 → Java | 职责 |
 |---|---|
 | GET /api/assistant/sessions/current，POST /api/assistant/sessions | 恢复当前首页会话，或新开会话。进入导盲页时复用当前 ID |
-| GET /api/assistant/sessions/{id}/messages | 分页读取消息，含文字、识图摘要和轮次状态 |
-| POST /api/assistant/sessions/{id}/turns | 提交 clientTurnId、来源 home/guide、文字和可选图片。返回文字回复。来源只用于展示，同一轮可被两个入口读取 |
-| GET /api/me/memories，PUT / DELETE /api/me/memories/{id} | 设置页列出、更正、删除本人的长期记忆。对话内新建或更新使用同一 Java 领域服务 |
+| GET /api/assistant/sessions/{id}/messages | 分页读取消息，每轮含 id、clientTurnId、text、reply |
+| POST /api/assistant/sessions/{id}/turns | 提交 clientTurnId、文字和可选图片。返回 clientTurnId、reply。首页与导盲共用同一会话轮次 |
+| GET /api/me/memories，PUT /api/me/memories，DELETE /api/me/memories?name=… | 设置页列出、更正、删除本人的长期记忆。对话内新建或更新使用同一 Java 领域服务 |
 
 Java 调用新的内部首页 turn 接口，透传经过校验的身份和会话；现有商城接口继续服务导购。识图为首页图内的一条路径。VisionClient 使用 DeepSeek V4.1 Flash（API ID 为 deepseek-flash），复用现有服务端密钥，通过 Chat Completions 的 image_url 发送 JPEG。已用真实模型验证同图识别和追问。
 

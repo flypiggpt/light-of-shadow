@@ -19,7 +19,7 @@
 
 | 文档 | 说明 |
 |---|---|
-| [style.md](style.md) | 客户端 UI 风格（Neumorphism）与组件约定 |
+| [style.md](style.md) | 客户端 UI 风格（Night/Beacon 主色板 + 导盲页 Neumorphism）与组件约定 |
 | [smtp-setup.md](smtp-setup.md) | 验证码真实发信（QQ 邮箱 SMTP）配置步骤 |
 
 ## 数据库
