@@ -37,6 +37,32 @@ public class AgentGatewayClient {
     private final ObjectMapper objectMapper;
     private final HttpClient httpClient;
 
+    @org.springframework.beans.factory.annotation.Value("${agent.internal-token:}")
+    private String internalToken;
+
+    public String homeTurn(String userId, Map<String, Object> body) {
+        if (internalToken == null || internalToken.isBlank()) {
+            throw new AgentUnavailableException("首页助手缺少内部鉴权配置", null);
+        }
+        String path = "/internal/assistant/turn";
+        try {
+            HttpRequest request = baseRequest(userId, null)
+                    .uri(URI.create(properties.baseUrl() + path))
+                    .timeout(Duration.ofMillis(properties.readTimeoutMs()))
+                    .header("Content-Type", "application/json")
+                    .header("X-Internal-Token", internalToken)
+                    .POST(HttpRequest.BodyPublishers.ofString(objectMapper.writeValueAsString(body)))
+                    .build();
+            Object reply = unwrap(send(request, path), path).get("reply");
+            if (!(reply instanceof String text) || text.isBlank()) {
+                throw new AgentUnavailableException("首页助手回复为空", null);
+            }
+            return text;
+        } catch (IOException e) {
+            throw new AgentUnavailableException("请求体序列化失败", e);
+        }
+    }
+
     public AgentGatewayClient(AgentProperties properties, ObjectMapper objectMapper) {
         this.properties = properties;
         this.objectMapper = objectMapper;
@@ -217,6 +243,7 @@ public class AgentGatewayClient {
         if (code == 4003) {
             return ErrorCode.SESSION_ENDED;
         }
+        if (code == 429) return ErrorCode.TOO_MANY_REQUESTS;
         if (code == 401) {
             return ErrorCode.UNAUTHORIZED;
         }

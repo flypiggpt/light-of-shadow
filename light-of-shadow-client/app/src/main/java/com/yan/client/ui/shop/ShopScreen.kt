@@ -1,5 +1,8 @@
 package com.yan.client.ui.shop
 
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -58,12 +61,12 @@ import coil.compose.AsyncImage
 import com.yan.client.R
 import com.yan.client.network.ApiClient
 import com.yan.client.proactive.ProactiveManager
-import com.yan.client.ui.theme.DarkGoldBackground
-import com.yan.client.ui.theme.DarkGoldCard
-import com.yan.client.ui.theme.DarkGoldHighlight
-import com.yan.client.ui.theme.DarkGoldPrimary
-import com.yan.client.ui.theme.DarkGoldTextPrimary
-import com.yan.client.ui.theme.DarkGoldTextSecondary
+import com.yan.client.ui.theme.NightBackground
+import com.yan.client.ui.theme.NightSurface
+import com.yan.client.ui.theme.BeaconLight
+import com.yan.client.ui.theme.BeaconAccent
+import com.yan.client.ui.theme.NightText
+import com.yan.client.ui.theme.NightMuted
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -743,7 +746,7 @@ fun ShopScreen(
     Scaffold(
         modifier = modifier,
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-        containerColor = DarkGoldBackground
+        containerColor = NightBackground
     ) { innerPadding ->
         Column(
             modifier = Modifier
@@ -751,7 +754,7 @@ fun ShopScreen(
                 .padding(innerPadding)
                 .background(
                     brush = Brush.verticalGradient(
-                        colors = listOf(DarkGoldBackground, DarkGoldBackground.copy(alpha = 0.95f))
+                        colors = listOf(NightBackground, NightBackground.copy(alpha = 0.95f))
                     )
                 )
                 .padding(horizontal = 18.dp, vertical = 16.dp),
@@ -976,18 +979,18 @@ private fun TopBar(onBack: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         TextButton(onClick = onBack, contentPadding = PaddingValues(0.dp)) {
-            Text(text = stringResource(R.string.shop_back), color = DarkGoldPrimary)
+            Text(text = stringResource(R.string.shop_back), color = BeaconAccent)
         }
 
         Text(
             text = stringResource(R.string.shop_title),
             style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold),
-            color = DarkGoldTextPrimary
+            color = NightText
         )
 
         Text(
             text = stringResource(R.string.shop_subtitle),
-            color = DarkGoldTextSecondary,
+            color = NightMuted,
             style = MaterialTheme.typography.bodySmall
         )
     }
@@ -1008,21 +1011,21 @@ private fun SearchArea(
             onValueChange = onKeywordChange,
             modifier = Modifier
                 .weight(1f)
-                .background(DarkGoldCard, RoundedCornerShape(16.dp)),
-            label = { Text(stringResource(R.string.shop_search_label), color = DarkGoldTextSecondary) },
-            placeholder = { Text(stringResource(R.string.shop_search_hint), color = DarkGoldTextSecondary.copy(alpha = 0.75f)) },
+                .background(NightSurface, RoundedCornerShape(16.dp)),
+            label = { Text(stringResource(R.string.shop_search_label), color = NightMuted) },
+            placeholder = { Text(stringResource(R.string.shop_search_hint), color = NightMuted.copy(alpha = 0.75f)) },
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
             keyboardActions = KeyboardActions(onSearch = { onSearchClick() }),
             singleLine = true,
             shape = RoundedCornerShape(16.dp),
             colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = DarkGoldPrimary,
-                unfocusedBorderColor = DarkGoldPrimary.copy(alpha = 0.45f),
-                focusedTextColor = DarkGoldTextPrimary,
-                unfocusedTextColor = DarkGoldTextPrimary,
-                cursorColor = DarkGoldPrimary,
-                focusedContainerColor = DarkGoldCard,
-                unfocusedContainerColor = DarkGoldCard
+                focusedBorderColor = BeaconAccent,
+                unfocusedBorderColor = BeaconAccent.copy(alpha = 0.45f),
+                focusedTextColor = NightText,
+                unfocusedTextColor = NightText,
+                cursorColor = BeaconAccent,
+                focusedContainerColor = NightSurface,
+                unfocusedContainerColor = NightSurface
             )
         )
 
@@ -1049,20 +1052,9 @@ private fun TabBar(
             Box(
                 modifier = Modifier
                     .weight(1f)
-                    .height(44.dp)
-                    .background(
-                        if (selected) DarkGoldCard else DarkGoldCard.copy(alpha = 0.65f),
-                        RoundedCornerShape(14.dp)
-                    )
-                    .border(
-                        BorderStroke(
-                            1.2.dp,
-                            if (selected) Brush.linearGradient(listOf(DarkGoldPrimary, DarkGoldHighlight))
-                            else Brush.linearGradient(listOf(DarkGoldPrimary.copy(alpha = 0.4f), DarkGoldPrimary.copy(alpha = 0.4f)))
-                        ),
-                        RoundedCornerShape(14.dp)
-                    )
-                    .clickable { onSelect(tab) },
+                    .heightIn(min = 48.dp)
+                    .background(if (selected) BeaconLight else NightSurface, RoundedCornerShape(14.dp))
+                    .selectable(selected = selected, role = Role.Tab, onClick = { onSelect(tab) }),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
@@ -1072,7 +1064,7 @@ private fun TabBar(
                         ShopTab.Orders -> stringResource(R.string.shop_tab_orders)
                         ShopTab.Guide -> stringResource(R.string.shop_tab_guide)
                     },
-                    color = if (selected) DarkGoldHighlight else DarkGoldTextSecondary,
+                    color = if (selected) NightBackground else NightMuted,
                     style = MaterialTheme.typography.titleSmall
                 )
             }
@@ -1120,11 +1112,11 @@ private fun ProductList(
                     }
                     Text(
                         product.name,
-                        color = DarkGoldHighlight,
-                        style = MaterialTheme.typography.titleMedium,
+                        color = NightText,
+                        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold),
                         modifier = Modifier.clickable { onProductClick(product.id) }
                     )
-                    Text(product.description, color = DarkGoldTextSecondary, style = MaterialTheme.typography.bodySmall)
+                    Text(product.description, color = NightMuted, style = MaterialTheme.typography.bodySmall)
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -1133,12 +1125,12 @@ private fun ProductList(
                         Column {
                             Text(
                                 text = centsToPrice(product.priceCent),
-                                color = DarkGoldHighlight,
+                                color = BeaconLight,
                                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
                             )
                             Text(
                                 text = stringResource(R.string.shop_stock_template, product.stock),
-                                color = DarkGoldTextSecondary,
+                                color = NightMuted,
                                 style = MaterialTheme.typography.labelMedium
                             )
                         }
@@ -1159,7 +1151,7 @@ private fun ProductList(
                     if (loadingMore) {
                         Text(
                             text = stringResource(R.string.shop_loading),
-                            color = DarkGoldTextSecondary,
+                            color = NightMuted,
                             style = MaterialTheme.typography.bodyMedium
                         )
                     } else {
@@ -1197,21 +1189,21 @@ private fun ShoppingGuidePanel(
                 ) {
                     Text(
                         text = stringResource(R.string.shop_guide_title),
-                        color = DarkGoldTextPrimary,
+                        color = NightText,
                         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
                         modifier = Modifier.weight(1f)
                     )
                     TextButton(onClick = onNewChat, enabled = !loading) {
                         Text(
                             text = stringResource(R.string.shop_guide_new_chat),
-                            color = DarkGoldHighlight,
+                            color = BeaconLight,
                             style = MaterialTheme.typography.labelLarge
                         )
                     }
                 }
                 Text(
                     text = stringResource(R.string.shop_guide_hint),
-                    color = DarkGoldTextSecondary,
+                    color = NightMuted,
                     style = MaterialTheme.typography.bodySmall
                 )
             }
@@ -1229,7 +1221,7 @@ private fun ShoppingGuidePanel(
                 item {
                     Text(
                         text = stringResource(R.string.shop_guide_recommendations),
-                        color = DarkGoldHighlight,
+                        color = BeaconLight,
                         style = MaterialTheme.typography.titleSmall
                     )
                 }
@@ -1250,12 +1242,12 @@ private fun ShoppingGuidePanel(
                                     )
                                 }
                             }
-                            Text(rec.name, color = DarkGoldTextPrimary, style = MaterialTheme.typography.titleMedium)
-                            Text(rec.description, color = DarkGoldTextSecondary, style = MaterialTheme.typography.bodySmall)
+                            Text(rec.name, color = NightText, style = MaterialTheme.typography.titleMedium)
+                            Text(rec.description, color = NightMuted, style = MaterialTheme.typography.bodySmall)
                             if (rec.reason.isNotBlank()) {
                                 Text(
                                     text = stringResource(R.string.shop_guide_reason_template, rec.reason),
-                                    color = DarkGoldTextSecondary,
+                                    color = NightMuted,
                                     style = MaterialTheme.typography.labelMedium
                                 )
                             }
@@ -1267,12 +1259,12 @@ private fun ShoppingGuidePanel(
                                 Column {
                                     Text(
                                         text = centsToPrice(rec.priceCent),
-                                        color = DarkGoldHighlight,
+                                        color = BeaconLight,
                                         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
                                     )
                                     Text(
                                         text = stringResource(R.string.shop_stock_template, rec.stock),
-                                        color = DarkGoldTextSecondary,
+                                        color = NightMuted,
                                         style = MaterialTheme.typography.labelSmall
                                     )
                                 }
@@ -1312,7 +1304,7 @@ private fun ShoppingGuidePanel(
                 item {
                     Text(
                         text = stringResource(R.string.shop_guide_thinking),
-                        color = DarkGoldTextSecondary,
+                        color = NightMuted,
                         style = MaterialTheme.typography.bodySmall
                     )
                 }
@@ -1329,11 +1321,11 @@ private fun ShoppingGuidePanel(
                 onValueChange = onGuideInputChange,
                 modifier = Modifier
                     .weight(1f)
-                    .background(DarkGoldCard, RoundedCornerShape(16.dp)),
+                    .background(NightSurface, RoundedCornerShape(16.dp)),
                 placeholder = {
                     Text(
                         stringResource(R.string.shop_guide_input_hint),
-                        color = DarkGoldTextSecondary.copy(alpha = 0.75f)
+                        color = NightMuted.copy(alpha = 0.75f)
                     )
                 },
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
@@ -1341,13 +1333,13 @@ private fun ShoppingGuidePanel(
                 singleLine = true,
                 shape = RoundedCornerShape(16.dp),
                 colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = DarkGoldPrimary,
-                    unfocusedBorderColor = DarkGoldPrimary.copy(alpha = 0.45f),
-                    focusedTextColor = DarkGoldTextPrimary,
-                    unfocusedTextColor = DarkGoldTextPrimary,
-                    cursorColor = DarkGoldPrimary,
-                    focusedContainerColor = DarkGoldCard,
-                    unfocusedContainerColor = DarkGoldCard
+                    focusedBorderColor = BeaconAccent,
+                    unfocusedBorderColor = BeaconAccent.copy(alpha = 0.45f),
+                    focusedTextColor = NightText,
+                    unfocusedTextColor = NightText,
+                    cursorColor = BeaconAccent,
+                    focusedContainerColor = NightSurface,
+                    unfocusedContainerColor = NightSurface
                 )
             )
 
@@ -1362,8 +1354,8 @@ private fun ShoppingGuidePanel(
 @Composable
 private fun GuideMessageBubble(message: GuideMessage) {
     val isUser = message.role == "user"
-    val bg = if (isUser) DarkGoldPrimary.copy(alpha = 0.2f) else DarkGoldCard
-    val textColor = if (isUser) DarkGoldTextPrimary else DarkGoldTextSecondary
+    val bg = if (isUser) BeaconAccent.copy(alpha = 0.2f) else NightSurface
+    val textColor = if (isUser) NightText else NightMuted
 
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -1374,7 +1366,7 @@ private fun GuideMessageBubble(message: GuideMessage) {
                 .fillMaxWidth(0.88f)
                 .background(bg, RoundedCornerShape(14.dp))
                 .border(
-                    BorderStroke(1.dp, DarkGoldPrimary.copy(alpha = 0.55f)),
+                    BorderStroke(1.dp, BeaconAccent.copy(alpha = 0.55f)),
                     RoundedCornerShape(14.dp)
                 )
                 .padding(horizontal = 12.dp, vertical = 10.dp)
@@ -1412,15 +1404,15 @@ private fun CartList(
         items(lines, key = { it.itemId }) { line ->
             GoldCard {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(line.productName, color = DarkGoldTextPrimary, style = MaterialTheme.typography.titleMedium)
-                    Text(centsToPrice(line.unitPriceCent), color = DarkGoldHighlight, style = MaterialTheme.typography.bodyMedium)
+                    Text(line.productName, color = NightText, style = MaterialTheme.typography.titleMedium)
+                    Text(centsToPrice(line.unitPriceCent), color = BeaconLight, style = MaterialTheme.typography.bodyMedium)
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         QuantityChip(text = "-", contentDescription = stringResource(R.string.shop_qty_decrease), onClick = { onDecrease(line) })
-                        Text(line.quantity.toString(), color = DarkGoldTextPrimary)
+                        Text(line.quantity.toString(), color = NightText)
                         QuantityChip(text = "+", contentDescription = stringResource(R.string.shop_qty_increase), onClick = { onIncrease(line) })
                         Spacer(modifier = Modifier.weight(1f))
                         TextButton(onClick = { onRemove(line) }) {
-                            Text(stringResource(R.string.shop_remove), color = DarkGoldPrimary)
+                            Text(stringResource(R.string.shop_remove), color = BeaconAccent)
                         }
                     }
                 }
@@ -1437,7 +1429,7 @@ private fun CartList(
                     Text(
                         text = stringResource(R.string.shop_total_template, centsToPrice(total)),
                         style = MaterialTheme.typography.titleMedium,
-                        color = DarkGoldHighlight
+                        color = BeaconLight
                     )
                     ActionButton(
                         text = stringResource(R.string.shop_checkout_button),
@@ -1463,7 +1455,7 @@ private fun ProactiveProposalCard(
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(
                 text = proposal.message,
-                color = DarkGoldTextPrimary,
+                color = NightText,
                 style = MaterialTheme.typography.bodyLarge
             )
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -1504,22 +1496,22 @@ private fun OrderList(
                 Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
                     Text(
                         text = stringResource(R.string.shop_order_no_template, order.orderNo),
-                        color = DarkGoldTextPrimary,
+                        color = NightText,
                         style = MaterialTheme.typography.titleSmall
                     )
                     Text(
                         text = stringResource(R.string.shop_order_status_template, order.status),
-                        color = DarkGoldTextSecondary,
+                        color = NightMuted,
                         style = MaterialTheme.typography.bodySmall
                     )
                     Text(
                         text = stringResource(R.string.shop_order_amount_template, centsToPrice(order.totalCent)),
-                        color = DarkGoldHighlight,
+                        color = BeaconLight,
                         style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold)
                     )
                     Text(
                         text = stringResource(R.string.shop_order_time_template, order.createdAt),
-                        color = DarkGoldTextSecondary,
+                        color = NightMuted,
                         style = MaterialTheme.typography.labelSmall
                     )
                 }
@@ -1529,7 +1521,7 @@ private fun OrderList(
         item {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                 TextButton(onClick = onRefresh) {
-                    Text(stringResource(R.string.shop_refresh_orders), color = DarkGoldPrimary)
+                    Text(stringResource(R.string.shop_refresh_orders), color = BeaconAccent)
                 }
             }
         }
@@ -1552,7 +1544,7 @@ private fun EmptyState(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Text(title, color = DarkGoldTextSecondary, style = MaterialTheme.typography.bodyLarge)
+                Text(title, color = NightMuted, style = MaterialTheme.typography.bodyLarge)
                 ActionButton(text = actionLabel, onClick = onAction)
             }
         }
@@ -1564,13 +1556,8 @@ private fun GoldCard(modifier: Modifier = Modifier, content: @Composable () -> U
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .shadow(8.dp, RoundedCornerShape(20.dp), ambientColor = Color.Black.copy(alpha = 0.2f), spotColor = Color.Black.copy(alpha = 0.32f))
-            .background(DarkGoldCard, RoundedCornerShape(20.dp))
-            .border(
-                BorderStroke(1.2.dp, Brush.linearGradient(listOf(DarkGoldPrimary, DarkGoldHighlight))),
-                RoundedCornerShape(20.dp)
-            )
-            .padding(14.dp)
+            .background(NightSurface, RoundedCornerShape(20.dp))
+            .padding(18.dp)
     ) {
         content()
     }
@@ -1585,10 +1572,9 @@ private fun ActionButton(
         onClick = onClick,
         shape = RoundedCornerShape(14.dp),
         colors = ButtonDefaults.buttonColors(
-            containerColor = DarkGoldCard,
-            contentColor = DarkGoldHighlight
+            containerColor = BeaconLight,
+            contentColor = NightBackground
         ),
-        border = BorderStroke(1.2.dp, Brush.linearGradient(listOf(DarkGoldPrimary, DarkGoldHighlight))),
         elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp)
     ) {
         Text(text = text)
@@ -1606,15 +1592,15 @@ private fun QuantityChip(
             .width(28.dp)
             .height(28.dp)
             .semantics { this.contentDescription = contentDescription }
-            .background(DarkGoldCard, RoundedCornerShape(8.dp))
+            .background(NightSurface, RoundedCornerShape(8.dp))
             .border(
-                BorderStroke(1.dp, DarkGoldPrimary.copy(alpha = 0.7f)),
+                BorderStroke(1.dp, BeaconAccent.copy(alpha = 0.7f)),
                 RoundedCornerShape(8.dp)
             )
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
-        Text(text = text, color = DarkGoldHighlight, style = MaterialTheme.typography.titleSmall)
+        Text(text = text, color = BeaconLight, style = MaterialTheme.typography.titleSmall)
     }
 }
 

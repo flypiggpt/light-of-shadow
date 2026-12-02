@@ -23,6 +23,7 @@ object ApiClient {
             .connectionPool(okhttp3.ConnectionPool(5, 5, java.util.concurrent.TimeUnit.MINUTES))
             .build()
     }
+    private val assistantClient by lazy { httpClient.newBuilder().readTimeout(40, java.util.concurrent.TimeUnit.SECONDS).build() }
     private const val TAG = "ApiClient"
     private val API_BASE_URL = BuildConfig.API_BASE_URL + "/api"
     val MEDIA_BASE_URL: String = BuildConfig.API_BASE_URL
@@ -78,7 +79,10 @@ object ApiClient {
         jsonBody: JSONObject? = null,
         headers: Map<String, String> = emptyMap()
     ): ApiResponse {
-        val url = "$API_BASE_URL$path"
+        val assistantRoute = path.startsWith("/assistant/") || path.startsWith("/me/memories") || path.startsWith("/shoppingguide/")
+        val base = if (assistantRoute && BuildConfig.ASSISTANT_BASE_URL.isNotEmpty())
+            BuildConfig.ASSISTANT_BASE_URL + "/api" else API_BASE_URL
+        val url = "$base$path"
         val jsonMediaType = "application/json; charset=utf-8".toMediaType()
         val body = when {
             method in listOf("POST", "PUT", "PATCH") && jsonBody != null ->
@@ -97,10 +101,11 @@ object ApiClient {
         builder.header("Content-Type", "application/json; charset=utf-8")
         headers.forEach { (key, value) -> builder.header(key, value) }
 
-        httpClient.newCall(builder.build()).execute().use { resp ->
+        val client = if (assistantRoute) assistantClient else httpClient
+        client.newCall(builder.build()).execute().use { resp ->
             val httpCode = resp.code
             val respBody = resp.body?.string() ?: ""
-            Log.d(TAG, "$method $path -> $httpCode: $respBody")
+            Log.d(TAG, "$method ${path.substringBefore('?')} -> $httpCode")
 
             return try {
                 val parsed = JSONObject(respBody)
@@ -203,9 +208,9 @@ object ApiClient {
      * 作废当前 refreshToken
      */
     @Throws(Exception::class)
-    fun logout(): ApiResponse {
+    fun logout(refreshToken: String): ApiResponse {
         val body = JSONObject().apply {
-            put("refreshToken", TokenStore.refreshToken ?: "")
+            put("refreshToken", refreshToken)
         }
         return request("POST", "/auth/logout", body)
     }

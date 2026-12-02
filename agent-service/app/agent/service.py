@@ -182,6 +182,10 @@ class AgentOrchestrator:
 
         profile = self._sync_purchase_history(user_id, self._profile.load(user_id), user_token)
 
+        effective_profile = profile.to_dict()
+        explicit = (client_context or {}).get("preferences", [])
+        if isinstance(explicit, list) and explicit:
+            effective_profile["preferences"] = [str(x)[:320] for x in explicit[:20]] + effective_profile.get("preferences", [])
         span_ctx = (
             self._tracer.trace("shopping_guide", session_id=session_id, user_id=user_id)
             if self._tracer is not None
@@ -195,7 +199,7 @@ class AgentOrchestrator:
                 user_id=user_id,
                 request_id=request_id,
                 client_context=client_context,
-                user_profile=profile.to_dict(),
+                user_profile=effective_profile,
                 user_token=user_token,
             )
             if span is not None:
@@ -205,7 +209,10 @@ class AgentOrchestrator:
         # 轮后学习：预算/偏好/品类记入画像（跨会话生效）
         turn_intent = result.get("intent") or {}
         learn_entities = result.get("entities") or turn_intent.get("entities") or {}
-        self._profile.learn(user_id, text=text, entities=learn_entities)
+        # Explicit memories are supplied afresh by Java. Do not learn them back into
+        # the legacy inferred profile, or deleting an explicit memory could revive it.
+        if not explicit and not any(mark in text for mark in ("这次", "本次", "这一次", "这单")):
+            self._profile.learn(user_id, text=text, entities=learn_entities)
 
         reply = str(result.get("reply") or "")
         recommendations = list(result.get("recommendations") or [])

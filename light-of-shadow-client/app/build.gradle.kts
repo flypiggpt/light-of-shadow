@@ -24,6 +24,8 @@ android {
             val f = rootProject.file("local.properties")
             if (f.exists()) f.inputStream().use { load(it) }
         }
+        buildConfigField("String", "ASSISTANT_BASE_URL",
+            "\"${localProps.getProperty("assistant.base.url", "")}\"")
         buildConfigField("String", "API_BASE_URL",
             "\"${localProps.getProperty("api.base.url", "http://132.232.75.62:8080")}\"")
     }

@@ -7,6 +7,8 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.compose.runtime.SideEffect
+import androidx.core.view.WindowCompat
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.fillMaxSize
@@ -68,7 +70,42 @@ class MainActivity : ComponentActivity() {
                     )
                 }
 
+                var exitAction by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("") }
+                BackHandler(enabled = route == AuthRoute.Main || route == AuthRoute.Login) {
+                    exitAction = "app"
+                }
+                if (exitAction.isNotEmpty()) {
+                    val logout = exitAction == "logout"
+                    androidx.compose.material3.AlertDialog(
+                        onDismissRequest = { exitAction = "" },
+                        title = { androidx.compose.material3.Text(if (logout) "确定退出登录吗？" else "确定退出应用吗？") },
+                        confirmButton = {
+                            androidx.compose.material3.TextButton(onClick = {
+                                exitAction = ""
+                                if (logout) {
+                                    val token = TokenStore.refreshToken
+                                    AppSettings.clearSession()
+                                    if (!token.isNullOrBlank()) CoroutineScope(Dispatchers.IO).launch {
+                                        runCatching { ApiClient.logout(token) }
+                                    }
+                                    route = AuthRoute.Login
+                                } else finish()
+                            }) { androidx.compose.material3.Text("确定退出") }
+                        },
+                        dismissButton = {
+                            androidx.compose.material3.TextButton(onClick = { exitAction = "" }) {
+                                androidx.compose.material3.Text("取消")
+                            }
+                        }
+                    )
+                }
+
                 // 系统返回/侧滑返回：按层级往回，而不是退出 App
+                SideEffect {
+                    WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars =
+                        route == AuthRoute.Guide
+                }
+
                 BackHandler(enabled = route != AuthRoute.Main && route != AuthRoute.Login) {
                     route = when (route) {
                         AuthRoute.Register, AuthRoute.ForgotPassword -> AuthRoute.Login
@@ -120,16 +157,7 @@ class MainActivity : ComponentActivity() {
                     AuthRoute.Main -> {
                         MainScreen(
                             modifier = Modifier.fillMaxSize(),
-                            onLogout = {
-                                val rt = TokenStore.refreshToken
-                                if (!rt.isNullOrBlank()) {
-                                    CoroutineScope(Dispatchers.IO).launch {
-                                        runCatching { ApiClient.logout() }
-                                    }
-                                }
-                                AppSettings.clearSession()
-                                route = AuthRoute.Login
-                            },
+                            onLogout = { exitAction = "logout" },
                             onSettingsClick = {
                                 route = AuthRoute.Settings
                             },
@@ -148,9 +176,7 @@ class MainActivity : ComponentActivity() {
                             onBack = {
                                 route = AuthRoute.Main
                             },
-                            onLogout = {
-                                route = AuthRoute.Login
-                            }
+                            onLogout = { exitAction = "logout" }
                         )
                     }
 
@@ -160,9 +186,7 @@ class MainActivity : ComponentActivity() {
                             onBack = {
                                 route = AuthRoute.Main
                             },
-                            onLogout = {
-                                route = AuthRoute.Login
-                            }
+                            onLogout = { exitAction = "logout" }
                         )
                     }
 

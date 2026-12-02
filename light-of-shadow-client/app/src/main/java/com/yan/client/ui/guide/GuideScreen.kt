@@ -62,6 +62,11 @@ import com.yan.client.ui.theme.NeumorphismTextSecondary
 import com.yan.client.vision.ObstacleDetection
 import com.yan.client.vision.ObstacleDetector
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
+import com.yan.client.network.HomeApi
 import java.util.concurrent.Executors
 
 @Composable
@@ -78,13 +83,54 @@ fun GuideScreen(
         }
     }
     val detector = remember(context) { ObstacleDetector(context) }
-    val ttsAlertManager = remember(context) { TtsAlertManager(context) }
+    val ttsAlertManager = remember(context) { TtsAlertManager(context, voicePitch = 1.0f) }
     DisposableEffect(ttsAlertManager) {
         ttsAlertManager.setSpeechRate(AppSettings.speechRate)
         onDispose { ttsAlertManager.close() }
     }
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+    var describing by remember { mutableStateOf(false) }
+    var lastCapture by remember { mutableStateOf(0L) }
+    var description by remember { mutableStateOf("") }
+    val generation = remember { java.util.concurrent.atomic.AtomicLong() }
+    var sceneJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
+    fun readScene(replay: Boolean = false) {
+        val now = android.os.SystemClock.elapsedRealtime()
+        if (describing || (!replay && now-lastCapture < 3000)) return
+        val frame = if (replay) null else previewView.bitmap
+        if (!replay && frame == null) {
+            description = "相机还没准备好，请稍后再试"
+            if (AppSettings.ttsEnabled) ttsAlertManager.queueScene(description)
+            return
+        }
+        describing = true
+        val pausedEpoch = generation.incrementAndGet() // Odd while paused; invalidate any in-flight detector result.
+        ttsAlertManager.stopSpeech()
+        sceneJob = scope.launch {
+            try {
+                if (frame != null) {
+                    lastCapture = now
+                    description = "让我看看眼前的景物。"
+                    previewView.performHapticFeedback(android.view.HapticFeedbackConstants.CONFIRM)
+                    if (AppSettings.ttsEnabled) ttsAlertManager.queueScene(description)
+                    description = try {
+                        withContext(Dispatchers.IO) {
+                            HomeApi.send(HomeApi.current(), "请描述眼前的场景", HomeApi.encode(frame)).getString("reply")
+                        }
+                    } catch (cancel: kotlinx.coroutines.CancellationException) {
+                        throw cancel
+                    } catch (e: Exception) {
+                        e.localizedMessage ?: "这次没看清，再试一次吧。"
+                    }
+                }
+                if (AppSettings.ttsEnabled) ttsAlertManager.readDescription(description)
+            } finally {
+                frame?.recycle()
+                if (generation.compareAndSet(pausedEpoch, pausedEpoch + 1)) describing = false
+            }
+        }
+    }
     val cameraExecutor = remember { Executors.newSingleThreadExecutor() }
     var latestAlert by rememberSaveable { mutableStateOf("正在初始化导盲识别…") }
     var latestDetections by remember { mutableStateOf<List<ObstacleDetection>>(emptyList()) }
@@ -119,6 +165,7 @@ fun GuideScreen(
     }
 
     LaunchedEffect(latestDetections) {
+        if (describing) return@LaunchedEffect
         val primary = latestDetections.firstOrNull() ?: return@LaunchedEffect
         if (!primary.isObstacle) return@LaunchedEffect
 
@@ -155,9 +202,12 @@ fun GuideScreen(
 
                     analysis.setAnalyzer(cameraExecutor) { imageProxy ->
                         try {
+                            val epoch = generation.get()
+                            if (epoch % 2L != 0L) return@setAnalyzer
                             val detections = detector.detect(imageProxy)
                             val primary = detections.firstOrNull()
                             mainExecutor.execute {
+                                if (generation.get() != epoch) return@execute
                                 latestDetections = detections
                                 latestAlert = primary?.alertText ?: "暂未识别到明显障碍"
                             }
@@ -236,23 +286,34 @@ fun GuideScreen(
                         onLogout = onLogout
                     )
 
+                    Box(Modifier.fillMaxWidth().weight(1f).pointerInput(describing) {
+                        detectTapGestures(onDoubleTap = { readScene() })
+                    })
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
                             .background(
-                                color = NeumorphismBackground.copy(alpha = 0.25f),
+                                color = Color.Black.copy(alpha = 0.76f),
                                 shape = RoundedCornerShape(24.dp)
                             )
                             .padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
+                        Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                            Button(enabled=!describing,onClick={ readScene() }) { Text("识别眼前") }
+                            if (describing) TextButton(onClick={ generation.incrementAndGet(); describing = false; sceneJob?.cancel(); ttsAlertManager.stopSpeech() }) { Text("恢复避障",color=Color.White) }
+                            if (!describing && description.isNotBlank()) {
+                                TextButton(onClick={readScene(replay=true)}) { Text("重听",color=Color.White) }
+                            }
+                        }
+                        if (description.isNotEmpty()) Text(description,color=Color.White)
                         Text(
-                            text = latestAlert,
+                            text = if (describing) "识景中 · 实时避障已暂停" else latestAlert,
                             style = MaterialTheme.typography.titleMedium,
                             color = Color.White
                         )
                         Text(
-                            text = if (latestDetections.isEmpty()) {
+                            text = if (describing) "结束后自动恢复，也可点「恢复避障」" else if (latestDetections.isEmpty()) {
                                 "当前未发现稳定障碍"
                             } else {
                                 "识别到 ${latestDetections.size} 个目标，检测到障碍时将语音播报"
@@ -260,11 +321,12 @@ fun GuideScreen(
                             style = MaterialTheme.typography.bodyMedium,
                             color = Color.White.copy(alpha = 0.88f)
                         )
-                        latestDetections.take(3).forEach { detection ->
+                        if (!describing) latestDetections.take(3).forEach { detection ->
                             DetectionPill(detection = detection)
                         }
 
                         Button(
+                            enabled = !describing,
                             onClick = {
                                 ttsAlertManager.speakNow("语音测试成功")
                                 val err = ttsAlertManager.getInitializationError()
@@ -368,7 +430,7 @@ private fun DetectionPill(detection: ObstacleDetection) {
         modifier = Modifier
             .fillMaxWidth()
             .background(
-                color = NeumorphismSurfacePressed.copy(alpha = 0.65f),
+                color = NeumorphismSurfacePressed,
                 shape = RoundedCornerShape(16.dp)
             )
             .padding(horizontal = 12.dp, vertical = 8.dp)
