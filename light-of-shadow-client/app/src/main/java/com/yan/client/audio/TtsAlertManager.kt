@@ -5,6 +5,10 @@ import android.media.AudioAttributes
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.speech.tts.UtteranceProgressListener
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.withTimeoutOrNull
+import java.util.UUID
 import android.speech.tts.TextToSpeech
 import android.util.Log
 import com.yan.client.R
@@ -12,7 +16,7 @@ import com.yan.client.settings.AppSettings
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 
-class TtsAlertManager(context: Context) : AutoCloseable {
+class TtsAlertManager(context: Context, private val voicePitch: Float = 1.04f) : AutoCloseable {
     companion object {
         private const val TAG = "TtsAlertManager"
         private val ENGINE_CANDIDATES = listOf(
@@ -29,6 +33,35 @@ class TtsAlertManager(context: Context) : AutoCloseable {
     private data class PendingSpeech(val key: String, val text: String)
 
     private val appContext = context.applicationContext
+    private val completions = ConcurrentHashMap<String, CompletableDeferred<Boolean>>()
+    private val progress = object : UtteranceProgressListener() {
+        override fun onStart(id: String?) {}
+        override fun onDone(id: String?) { id?.let { completions.remove(it)?.complete(true) } }
+        override fun onError(id: String?) { id?.let { completions.remove(it)?.complete(false) } }
+        override fun onStop(id: String?, interrupted: Boolean) = onError(id)
+    }
+
+    fun stopSpeech() {
+        pendingSpeech = null
+        textToSpeech?.stop()
+    }
+
+    suspend fun readDescription(text: String): Boolean {
+        val engine = textToSpeech ?: return false
+        if (!isReady) return false
+        val id = UUID.randomUUID().toString()
+        val done = CompletableDeferred<Boolean>()
+        completions[id] = done
+        try {
+            engine.setPitch(1.04f)
+            if (engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, id) != TextToSpeech.SUCCESS) return false
+            return withTimeoutOrNull(120_000L) { done.await() } == true
+        } finally {
+            completions.remove(id)
+            if (!done.isCompleted) engine.stop()
+        }
+    }
+
     private val lastSpokenAt = ConcurrentHashMap<String, Long>()
     private val lastSpokenText = ConcurrentHashMap<String, String>()
     @Volatile private var isReady = false
@@ -125,8 +158,9 @@ class TtsAlertManager(context: Context) : AutoCloseable {
         } catch (e: Exception) {
             Log.e(TAG, "Error setting language $selectedLocale", e)
         }
+        engine.setOnUtteranceProgressListener(progress)
         engine.setSpeechRate(speechRate)
-        engine.setPitch(1.0f)
+        engine.setPitch(voicePitch)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             engine.setAudioAttributes(
                 AudioAttributes.Builder()
@@ -173,6 +207,14 @@ class TtsAlertManager(context: Context) : AutoCloseable {
      * 用 QUEUE_ADD 排在当前播报之后，且避障播报（QUEUE_FLUSH）会清掉排队内容——导盲永远优先；
      * 高优先级播报 10 秒内不插话（跨实例靠 companion 时间戳避让）。
      */
+    /** 排在当前语音之后；下一条避障的 QUEUE_FLUSH 仍然可以立即打断。 */
+    fun queueScene(text: String): Boolean {
+        if (!isReady || text.isBlank()) return false
+        return runCatching {
+            textToSpeech?.speak(text, TextToSpeech.QUEUE_ADD, null, "scene") == TextToSpeech.SUCCESS
+        }.getOrDefault(false)
+    }
+
     fun speakLowPriority(text: String, key: String = text): Boolean {
         if (text.isBlank()) return false
         if (!isReady) return false
@@ -206,6 +248,7 @@ class TtsAlertManager(context: Context) : AutoCloseable {
             lastSpokenAt["__global__"] = now
             lastSpokenText[key] = text
             lastHighPriorityAt = now
+            engine.setPitch(voicePitch)
             val result = engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, key)
             if (result == TextToSpeech.SUCCESS) {
                 lastSpeakError = null

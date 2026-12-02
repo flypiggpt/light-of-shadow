@@ -19,7 +19,7 @@ from starlette.datastructures import MutableHeaders
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
-from app.api import health, shoppingguide
+from app.api import assistant, health, shoppingguide
 from app.config import Settings, get_settings
 from app.logging import configure_logging, get_logger
 
@@ -254,6 +254,13 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
     checkpointer = build_checkpointer(redis_url=settings.redis_url)
 
+    home_checkpointer = build_checkpointer(redis_url=settings.redis_url, prefix="home:ckpt:")
+    from app.llm.vision import VisionClient
+    app.state.vision = VisionClient(settings)
+    app.state.home_graph = assistant.build_home_graph(
+        LLMAdapter(settings.llm_base_url, llm_api_key, "deepseek-flash", metrics=metrics),
+        home_checkpointer
+    )
     app.state.orchestrator = AgentOrchestrator(
         deps=deps, checkpointer=checkpointer, profile_store=profile_store,
         java_client=java_client, tracer=tracer,
@@ -304,6 +311,7 @@ def create_app() -> FastAPI:
     application.add_exception_handler(StarletteHTTPException, _http_exception_handler)
     application.add_exception_handler(RequestValidationError, _validation_exception_handler)
     application.add_exception_handler(Exception, _unhandled_exception_handler)
+    application.include_router(assistant.router)
     application.include_router(health.router)
     application.include_router(shoppingguide.router)
     from app.api import proactive as proactive_api

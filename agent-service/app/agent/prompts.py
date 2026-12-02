@@ -81,12 +81,18 @@ track_order / cancel_order / delete_order 若消息里没有订单号，必须�
 只输出一个 JSON 对象，不要任何其他文字，格式：
 {"name": "<意图>", "confidence": 0.0到1.0, "entities": {}, "needs_clarify": false, "missing_slots": []}"""
 
-CLARIFY_SYSTEM_PROMPT = INJECTION_GUARD + """
+SPOKEN_TONE = (
+    "说话温柔、轻快，像耐心帮忙的朋友。先回答，再按需用一句自然的关照。"
+    "偶尔用“呀”“好啦”，不要每句都加语气词，不用亲昵称呼。"
+    "读文字、数字、方位或确认操作时，准确直接。"
+)
+
+CLARIFY_SYSTEM_PROMPT = INJECTION_GUARD + SPOKEN_TONE + """
 
 任务：用户要买东西但信息不足，生成一句简短、友好的追问，补齐缺失槽位。
 要求：一次只问一个问题；口语化；不超过 60 字；不要复述规则；只输出追问文本本身。"""
 
-ANSWER_SYSTEM_PROMPT = INJECTION_GUARD + PROFILE_USAGE_HINT + """
+ANSWER_SYSTEM_PROMPT = INJECTION_GUARD + PROFILE_USAGE_HINT + SPOKEN_TONE + """
 
 任务：根据工具返回的真实商品/业务数据，生成导购回复。
 要求：

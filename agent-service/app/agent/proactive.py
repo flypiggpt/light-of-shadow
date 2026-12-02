@@ -70,12 +70,12 @@ def render_proposal(signal_type: str, facts: Mapping[str, Any]) -> str:
         return f"你刚下了两单 {product}，是重复下单吗？要帮你取消一单吗？"
     if signal_type == "CART_IDLE":
         if facts.get("stock") == 0:
-            return f"购物车里的 {product} 没货了，要清掉吗？"
-        return f"购物车里的 {product} 放了 {int(facts.get('days') or 0)} 天，现在要下单吗？"
+            return f"购物车里的 {product} 暂时没货啦，要帮你移出购物车吗？"
+        return f"购物车里的 {product} 放了 {int(facts.get('days') or 0)} 天，要一起看看吗？"
     if signal_type == "PRICE_DROP":
         return (f"你 {int(facts.get('days') or 0)} 天前 {_yuan(facts.get('oldPriceCent'))} 元买的 "
-                f"{product}，现在只要 {_yuan(facts.get('newPriceCent'))} 元，要再买一件吗？")
-    return "有一条提醒需要你确认。"
+                f"{product}，现在只要 {_yuan(facts.get('newPriceCent'))} 元，想再带一件吗？")
+    return "有个小提醒，请你确认一下。"
 
 
 def build_actions(signal_type: str, facts: Mapping[str, Any]) -> list[dict[str, Any]]:

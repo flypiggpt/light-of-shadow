@@ -1,5 +1,8 @@
 package com.yan.client.ui.login
 
+import com.yan.client.ui.theme.*
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.BorderStroke
@@ -59,13 +62,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
-// Dark gold style overrides for this screen (kept local so functionality isn't changed)
-private val DarkBg = Color(0xFF0B0A09)
-private val GoldPrimary = Color(0xFFC89B3B)
-private val GoldHighlight = Color(0xFFF0C869)
-private val DarkCard = Color(0xFF191414)
-private val TextPrimary = Color(0xFFFFFFFF)
-private val TextSecondaryGold = Color(0xFFD9C79A)
 
 @Composable
 fun LoginScreen(
@@ -89,14 +85,14 @@ fun LoginScreen(
 	Scaffold(
 		modifier = modifier,
 		snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-		containerColor = DarkBg
+		containerColor = NightBackground
 	) { innerPadding ->
 		Box(
 			modifier = Modifier
 				.fillMaxSize()
 				.background(
 					brush = Brush.verticalGradient(
-						colors = listOf(DarkBg, DarkBg.copy(alpha = 0.95f))
+						colors = listOf(NightBackground, NightBackground.copy(alpha = 0.95f))
 					)
 				)
 				.padding(innerPadding)
@@ -104,7 +100,7 @@ fun LoginScreen(
 			contentAlignment = Alignment.Center
 		) {
 			Column(
-				modifier = Modifier.fillMaxWidth(),
+				modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
 				horizontalAlignment = Alignment.CenterHorizontally,
 				verticalArrangement = Arrangement.spacedBy(20.dp)
 			) {
@@ -120,12 +116,12 @@ fun LoginScreen(
 							Text(
 								text = stringResource(R.string.login_card_title),
 								style = MaterialTheme.typography.headlineMedium,
-								color = TextPrimary
+								color = NightText
 							)
 							Text(
 								text = stringResource(R.string.login_card_desc),
 								style = MaterialTheme.typography.bodyMedium,
-								color = TextSecondaryGold
+								color = NightMuted
 							)
 						}
 
@@ -243,8 +239,8 @@ fun LoginScreen(
 										.height(52.dp),
 									shape = RoundedCornerShape(16.dp),
 									colors = ButtonDefaults.buttonColors(
-										containerColor = GoldPrimary.copy(alpha = 0.9f),
-										contentColor = DarkBg
+										containerColor = BeaconAccent.copy(alpha = 0.9f),
+										contentColor = NightBackground
 									)
 								) {
 									Text(stringResource(R.string.send_code_button), style = MaterialTheme.typography.labelLarge)
@@ -267,7 +263,7 @@ fun LoginScreen(
 						) {
 							Text(
 								text = stringResource(if (loginByCode) R.string.login_by_password else R.string.login_by_code),
-								color = GoldPrimary,
+								color = BeaconAccent,
 								style = MaterialTheme.typography.labelLarge
 							)
 						}
@@ -290,14 +286,13 @@ fun LoginScreen(
 							enabled = !isLoading,
 							modifier = Modifier
 								.fillMaxWidth()
-								.height(56.dp)
-								.border(BorderStroke(1.8.dp, Brush.linearGradient(listOf(GoldPrimary, GoldHighlight))), RoundedCornerShape(18.dp)),
+								.height(56.dp),
 							shape = RoundedCornerShape(18.dp),
 							colors = ButtonDefaults.buttonColors(
-								containerColor = DarkCard,
-								contentColor = GoldHighlight,
-								disabledContainerColor = NeumorphismSurfacePressed,
-								disabledContentColor = TextSecondaryGold
+								containerColor = BeaconLight,
+								contentColor = NightBackground,
+								disabledContainerColor = NightBackground,
+								disabledContentColor = NightMuted
 							),
 							elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp)
 						) {
@@ -320,7 +315,7 @@ fun LoginScreen(
 							) {
 								Text(
 									text = stringResource(R.string.register_text),
-									color = GoldPrimary,
+									color = BeaconAccent,
 									style = MaterialTheme.typography.labelLarge
 								)
 							}
@@ -333,7 +328,7 @@ fun LoginScreen(
 							) {
 								Text(
 									text = stringResource(R.string.forgot_password_text),
-									color = TextSecondaryGold,
+									color = NightMuted,
 									style = MaterialTheme.typography.labelLarge
 								)
 							}
@@ -352,41 +347,23 @@ private fun BrandHeader() {
 		horizontalAlignment = Alignment.CenterHorizontally,
 		verticalArrangement = Arrangement.spacedBy(10.dp)
 	) {
-		Box(
-			modifier = Modifier
-				.fillMaxWidth()
-				.padding(horizontal = 28.dp)
-				.height(54.dp),
-			contentAlignment = Alignment.Center
-		) {
-			Box(
-				modifier = Modifier
-					.fillMaxWidth(0.72f)
-					.height(1.dp)
-					.background(Brush.linearGradient(listOf(Color.Transparent, GoldHighlight, Color.Transparent)))
-					.shadow(6.dp)
-			)
-			Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-				repeat(3) { index ->
-					Box(
-						modifier = Modifier
-							.size(width = if (index == 1) 18.dp else 10.dp, height = if (index == 1) 4.dp else 2.dp)
-							.background(GoldPrimary, RoundedCornerShape(99.dp))
-					)
-				}
-			}
+		androidx.compose.foundation.Canvas(Modifier.size(52.dp)) {
+			drawCircle(BeaconLight.copy(alpha = 0.15f))
+			drawCircle(BeaconLight, size.minDimension * 0.32f,
+				style = androidx.compose.ui.graphics.drawscope.Stroke(1.5.dp.toPx()))
+			drawCircle(BeaconLight, size.minDimension * 0.13f)
 		}
 
 		Text(
 			text = stringResource(R.string.login_title),
 			style = MaterialTheme.typography.headlineLarge,
-			color = TextPrimary
+			color = NightText
 		)
 
 		Text(
 			text = stringResource(R.string.login_subtitle),
 			style = MaterialTheme.typography.bodyMedium,
-			color = TextSecondaryGold,
+			color = NightMuted,
 			textAlign = TextAlign.Center
 		)
 	}
@@ -401,14 +378,7 @@ private fun NeumorphicSurface(
 ) {
 	Box(
 		modifier = modifier
-			.shadow(
-				elevation = 10.dp,
-				shape = shape,
-				ambientColor = Color.Black.copy(alpha = 0.32f),
-				spotColor = Color.Black.copy(alpha = 0.42f)
-			)
-			.background(DarkCard, shape)
-			.border(BorderStroke(1.2.dp, Brush.linearGradient(listOf(GoldPrimary.copy(alpha = 0.9f), GoldHighlight.copy(alpha = 0.9f)))), shape)
+			.background(NightSurface, shape)
 			.padding(contentPadding)
 	) {
 		content()
@@ -436,28 +406,28 @@ private fun NeumorphicTextField(
 			onValueChange = onValueChange,
 			modifier = Modifier.fillMaxWidth(),
 			singleLine = true,
-			label = { Text(text = label, color = TextSecondaryGold) },
-			placeholder = { Text(text = placeholder, color = TextSecondaryGold.copy(alpha = 0.75f)) },
+			label = { Text(text = label) },
+			placeholder = { Text(text = placeholder, color = NightMuted.copy(alpha = 0.75f)) },
 			visualTransformation = if (isPassword) PasswordVisualTransformation() else VisualTransformation.None,
 			keyboardOptions = keyboardOptions,
 			keyboardActions = keyboardActions,
 			colors = TextFieldDefaults.colors(
-				focusedContainerColor = Color.Transparent,
-				unfocusedContainerColor = Color.Transparent,
+				focusedContainerColor = NightBackground,
+				unfocusedContainerColor = NightBackground,
 				disabledContainerColor = Color.Transparent,
-				focusedTextColor = TextPrimary,
-				unfocusedTextColor = TextPrimary,
-				disabledTextColor = TextSecondaryGold,
-				cursorColor = GoldPrimary,
-				focusedIndicatorColor = Color.Transparent,
+				focusedTextColor = NightText,
+				unfocusedTextColor = NightText,
+				disabledTextColor = NightMuted,
+				cursorColor = BeaconAccent,
+				focusedIndicatorColor = BeaconAccent,
 				unfocusedIndicatorColor = Color.Transparent,
 				disabledIndicatorColor = Color.Transparent,
-				focusedLabelColor = GoldPrimary,
-				unfocusedLabelColor = TextSecondaryGold,
-				focusedPlaceholderColor = TextSecondaryGold.copy(alpha = 0.7f),
-				unfocusedPlaceholderColor = TextSecondaryGold.copy(alpha = 0.7f)
+				focusedLabelColor = BeaconAccent,
+				unfocusedLabelColor = NightMuted,
+				focusedPlaceholderColor = NightMuted.copy(alpha = 0.7f),
+				unfocusedPlaceholderColor = NightMuted.copy(alpha = 0.7f)
 			),
-			textStyle = MaterialTheme.typography.bodyLarge.copy(color = TextPrimary),
+			textStyle = MaterialTheme.typography.bodyLarge.copy(color = NightText),
 			shape = RoundedCornerShape(22.dp)
 		)
 	}
@@ -469,7 +439,6 @@ private fun isValidEmail(email: String): Boolean {
 
 private fun isEmailAccount(account: String): Boolean = account.contains("@")
 private fun isUsername(account: String): Boolean = account.trim().matches(Regex("^[a-zA-Z0-9]+$"))
-
 
 private fun submitLogin(
 	account: String,
@@ -560,5 +529,4 @@ private fun submitLogin(
 private fun LoginScreenPreview() {
 	LoginScreen()
 }
-
 

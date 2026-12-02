@@ -6,6 +6,7 @@
 
 | 文档 | 说明 |
 |---|---|
+| [api/assistant_api.md](api/assistant_api.md) | 首页助手：文本会话、轮次与历史 |
 | [api/auth_api.md](api/auth_api.md) | 登录 / 注册 / 令牌刷新 |
 | [api/merchant_api.md](api/merchant_api.md) | 商家侧商品管理 |
 | [api/merchant_image_api.md](api/merchant_image_api.md) | 商品图预签名直传（MinIO） |
@@ -34,6 +35,7 @@
 
 | 文档 | 说明 |
 |---|---|
+| [scene-caption-plan.md](scene-caption-plan.md) | 首页助手、导盲识物及跨商城记忆规划 |
 | [plan.md](plan.md) | 下一阶段计划：技术栈（Java + Python Agent + Redis）与功能对照、里程碑 |
 | [backend-plan.md](backend-plan.md) | 后端收尾计划：4 个洞 + 双服务边界（不含 Spring Cloud） |
 | [proactive-agent-plan.md](proactive-agent-plan.md) | 主动式 Agent 改造：4 类用户侧信号、策略层防骚扰、interrupt 确认流、PR 链 |

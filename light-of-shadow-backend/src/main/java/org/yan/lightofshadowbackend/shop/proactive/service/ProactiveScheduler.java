@@ -21,6 +21,7 @@ import org.yan.lightofshadowbackend.shop.proactive.mapper.ProactiveScanMapper;
  * 扫描每 5 分钟一轮；S2 误操作守护不走定时（下单后事件驱动）。
  */
 @Component
+@org.springframework.boot.autoconfigure.condition.ConditionalOnProperty(name="app.proactive.scheduler-enabled", havingValue="true", matchIfMissing=true)
 public class ProactiveScheduler {
 
     private static final Logger log = LoggerFactory.getLogger(ProactiveScheduler.class);

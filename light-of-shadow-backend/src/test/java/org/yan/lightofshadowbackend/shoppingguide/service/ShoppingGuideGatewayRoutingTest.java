@@ -56,7 +56,8 @@ class ShoppingGuideGatewayRoutingTest {
                 Mockito.mock(ShopAuthSupport.class),
                 gateway,
                 new ShoppingGuideCompareService(Mockito.mock(ProductMapper.class)),
-                new ShoppingGuideSessionStore(shoppingGuideMapper, new ObjectMapper()));
+                new ShoppingGuideSessionStore(shoppingGuideMapper, new ObjectMapper()),
+                Mockito.mock(org.yan.lightofshadowbackend.assistant.UserMemory.class));
     }
 
     private ShoppingGuideMessageRequest request(String text) {

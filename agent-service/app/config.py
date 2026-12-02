@@ -52,6 +52,9 @@ class Settings(BaseSettings):
     llm_base_url: str = "https://api.deepseek.com/v1"
     llm_api_key: SecretStr = SecretStr("")
     llm_model: str = "deepseek-chat"
+    vision_base_url: str = ""
+    vision_model: str = ""
+    vision_api_key: SecretStr = SecretStr("")
     llm_timeout_s: float = 30.0
     llm_max_retries: int = 2
 

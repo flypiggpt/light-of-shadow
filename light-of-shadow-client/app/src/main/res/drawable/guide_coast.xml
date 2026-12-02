@@ -1,0 +1,21 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="360dp" android:height="168dp"
+    android:viewportWidth="360" android:viewportHeight="168">
+    <!-- Flat colour coastal print. The beam, coastline and tower share a single horizon. -->
+    <path android:fillColor="#A7F0D5" android:pathData="M0,0H360V168H0Z"/>
+    <path android:fillColor="#DFF8DD" android:pathData="M71,27a17,17 0,1 0,0.01,0Z"/>
+    <path android:fillColor="#C5E8CC" android:pathData="M0,101Q33,89 55,93T108,90Q127,83 150,90T213,95L246,111H0Z"/>
+    <path android:fillColor="#74B9AB" android:pathData="M0,108Q35,108 69,101T128,103Q149,107 172,105L216,115H0Z"/>
+    <path android:fillColor="#54978C" android:pathData="M0,113H360V168H0Z"/>
+    <path android:fillColor="#E7FBD9" android:pathData="M249,51L0,69V94Z"/>
+    <path android:strokeColor="#BEDFCA" android:strokeWidth="1.5" android:strokeLineCap="round" android:pathData="M15,121h34m13,0h8m5,12h52m8,0h10M20,149h36m10,0h7m82,-28h22"/>
+    <path android:fillColor="#33746D" android:pathData="M149,155Q169,140 192,134L216,121L244,116L266,102Q300,96 324,98L360,84V168H123Z"/>
+    <path android:fillColor="#214E4C" android:pathData="M0,168Q49,158 77,160T133,157Q157,155 182,141L209,136L229,125L256,124L285,110L323,111L360,99V168Z"/>
+    <path android:fillColor="#EEF5D8" android:pathData="M244,61h12l6,59l-24,2Z"/>
+    <path android:fillColor="#28796D" android:pathData="M242.2,80.5l15.4,-4l1.2,12l-17.8,4Z"/>
+    <path android:fillColor="#193F40" android:pathData="M246,122v-10a3.5,3.5 0,0 1,7 0v9Z M241,58h18v4h-18Z M243,47l7,-6l7,6Z"/>
+    <path android:fillColor="#FFF3BC" android:pathData="M245,48h10v9h-10Z"/>
+    <path android:strokeColor="#244C49" android:strokeWidth="1.5" android:pathData="M245,47v11m10,-11v11m-5,-11v11"/>
+    <path android:fillColor="#143C3D" android:pathData="M195,168Q218,153 241,148Q262,145 287,132L310,128Q335,125 360,115V168Z"/>
+    <path android:strokeColor="#325E56" android:strokeLineCap="round" android:strokeWidth="1.2" android:pathData="M130,40q4,-1 7,3q2,-4 6,-5m12,12q3,-1 5,2q2,-3 5,-4"/>
+</vector>

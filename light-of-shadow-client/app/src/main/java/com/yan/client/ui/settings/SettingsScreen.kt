@@ -43,12 +43,12 @@ import com.yan.client.settings.AppSettings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import com.yan.client.ui.theme.DarkGoldBackground
-import com.yan.client.ui.theme.DarkGoldCard
-import com.yan.client.ui.theme.DarkGoldHighlight
-import com.yan.client.ui.theme.DarkGoldPrimary
-import com.yan.client.ui.theme.DarkGoldTextPrimary
-import com.yan.client.ui.theme.DarkGoldTextSecondary
+import com.yan.client.ui.theme.NightBackground
+import com.yan.client.ui.theme.NightSurface
+import com.yan.client.ui.theme.BeaconLight
+import com.yan.client.ui.theme.BeaconAccent
+import com.yan.client.ui.theme.NightText
+import com.yan.client.ui.theme.NightMuted
 
 @Composable
 fun SettingsScreen(
@@ -62,7 +62,7 @@ fun SettingsScreen(
 
     Scaffold(
         modifier = modifier,
-        containerColor = DarkGoldBackground
+        containerColor = NightBackground
     ) { innerPadding ->
         Column(
             modifier = Modifier
@@ -70,7 +70,7 @@ fun SettingsScreen(
                 .padding(innerPadding)
                 .background(
                     brush = Brush.verticalGradient(
-                        colors = listOf(DarkGoldBackground, DarkGoldBackground.copy(alpha = 0.95f))
+                        colors = listOf(NightBackground, NightBackground.copy(alpha = 0.95f))
                     )
                 )
                 .verticalScroll(rememberScrollState())
@@ -85,14 +85,14 @@ fun SettingsScreen(
                 Text(
                     text = "设置",
                     style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.SemiBold),
-                    color = DarkGoldTextPrimary
+                    color = NightText
                 )
                 Button(
                     onClick = onBack,
                     shape = RoundedCornerShape(14.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = DarkGoldCard,
-                        contentColor = DarkGoldHighlight
+                        containerColor = NightSurface,
+                        contentColor = BeaconLight
                     )
                 ) {
                     Text("返回")
@@ -136,13 +136,15 @@ fun SettingsScreen(
                     modifier = Modifier.fillMaxWidth().height(48.dp),
                     shape = RoundedCornerShape(14.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = DarkGoldCard,
-                        contentColor = DarkGoldHighlight
+                        containerColor = NightSurface,
+                        contentColor = BeaconLight
                     )
                 ) {
                     Text("测试语音播报")
                 }
             }
+
+            SettingsGroup(title = "我的记忆") { MemorySettings() }
 
             SettingsGroup(title = "账号") {
                 SettingsTextRow(
@@ -154,25 +156,16 @@ fun SettingsScreen(
                     value = AppSettings.nickname.ifBlank { "—" }
                 )
                 Button(
-                    onClick = {
-                        val rt = TokenStore.refreshToken
-                        if (!rt.isNullOrBlank()) {
-                            CoroutineScope(Dispatchers.IO).launch {
-                                runCatching { ApiClient.logout() }
-                            }
-                        }
-                        AppSettings.clearSession()
-                        onLogout()
-                    },
+                    onClick = onLogout,
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(52.dp),
                     shape = RoundedCornerShape(16.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = DarkGoldCard,
-                        contentColor = DarkGoldHighlight
+                        containerColor = NightSurface,
+                        contentColor = BeaconLight
                     ),
-                    border = BorderStroke(1.dp, DarkGoldPrimary.copy(alpha = 0.7f))
+                    border = BorderStroke(1.dp, BeaconAccent.copy(alpha = 0.7f))
                 ) {
                     Text("退出登录")
                 }
@@ -199,17 +192,12 @@ private fun SettingsGroup(
         Text(
             text = title,
             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Medium),
-            color = DarkGoldTextSecondary
+            color = NightMuted
         )
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .shadow(6.dp, RoundedCornerShape(20.dp))
-                .background(DarkGoldCard, RoundedCornerShape(20.dp))
-                .border(
-                    BorderStroke(1.dp, DarkGoldPrimary.copy(alpha = 0.35f)),
-                    RoundedCornerShape(20.dp)
-                )
+                .background(NightSurface, RoundedCornerShape(20.dp))
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
@@ -231,15 +219,15 @@ private fun SettingsSwitchRow(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            Text(text = title, color = DarkGoldTextPrimary, style = MaterialTheme.typography.bodyLarge)
-            Text(text = subtitle, color = DarkGoldTextSecondary, style = MaterialTheme.typography.bodySmall)
+            Text(text = title, color = NightText, style = MaterialTheme.typography.bodyLarge)
+            Text(text = subtitle, color = NightMuted, style = MaterialTheme.typography.bodySmall)
         }
         Switch(
             checked = checked,
             onCheckedChange = onCheckedChange,
             colors = SwitchDefaults.colors(
-                checkedThumbColor = DarkGoldHighlight,
-                checkedTrackColor = DarkGoldPrimary.copy(alpha = 0.45f)
+                checkedThumbColor = BeaconLight,
+                checkedTrackColor = BeaconAccent.copy(alpha = 0.45f)
             )
         )
     }
@@ -256,10 +244,10 @@ private fun SettingsSliderRow(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Text(text = title, color = DarkGoldTextPrimary, style = MaterialTheme.typography.bodyLarge)
+            Text(text = title, color = NightText, style = MaterialTheme.typography.bodyLarge)
             Text(
                 text = String.format("%.1fx", value),
-                color = DarkGoldTextSecondary,
+                color = NightMuted,
                 style = MaterialTheme.typography.bodyMedium
             )
         }
@@ -281,13 +269,13 @@ private fun SettingsTextRow(title: String, value: String) {
     ) {
         Text(
             text = title,
-            color = DarkGoldTextSecondary,
+            color = NightMuted,
             style = MaterialTheme.typography.bodyMedium,
             modifier = Modifier.padding(end = 12.dp)
         )
         Text(
             text = value,
-            color = DarkGoldTextPrimary,
+            color = NightText,
             style = MaterialTheme.typography.bodyMedium,
             modifier = Modifier.weight(1f, fill = false)
         )

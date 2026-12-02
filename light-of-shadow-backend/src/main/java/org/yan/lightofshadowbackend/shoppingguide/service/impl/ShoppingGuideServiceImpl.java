@@ -13,6 +13,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import org.yan.lightofshadowbackend.assistant.UserMemory;
 import org.yan.lightofshadowbackend.common.ErrorCode;
 import org.yan.lightofshadowbackend.exception.ApiException;
 import org.yan.lightofshadowbackend.shop.entity.ProductEntity;
@@ -36,6 +37,8 @@ public class ShoppingGuideServiceImpl implements ShoppingGuideService {
     private static final int DEFAULT_RECOMMENDATION_POOL_SIZE = 100;
     private static final int DEFAULT_RECOMMENDATION_LIMIT = 10;
 
+    private final UserMemory sharedMemory;
+
     private final ProductMapper productMapper;
     private final ShoppingGuideMapper shoppingGuideMapper;
     private final ShopAuthSupport authSupport;
@@ -50,7 +53,8 @@ public class ShoppingGuideServiceImpl implements ShoppingGuideService {
                                    ShopAuthSupport authSupport,
                                    AgentGatewayClient agentGatewayClient,
                                    ShoppingGuideCompareService compareService,
-                                   ShoppingGuideSessionStore sessionStore) {
+                                   ShoppingGuideSessionStore sessionStore, UserMemory sharedMemory) {
+        this.sharedMemory = sharedMemory;
         this.productMapper = productMapper;
         this.shoppingGuideMapper = shoppingGuideMapper;
         this.authSupport = authSupport;
@@ -148,7 +152,12 @@ public class ShoppingGuideServiceImpl implements ShoppingGuideService {
                 clientContext.put("selectedTab", request.clientContext().selectedTab());
             }
         }
-        Map<String, Object> data = agentGatewayClient.sendMessage(userId, authHeader, sessionId,
+        String confirmation = sharedMemory.command(userId, text);
+        if (clientContext == null) clientContext = new LinkedHashMap<>();
+        clientContext.put("preferences", sharedMemory.forAssistant(userId, "shop"));
+        Map<String,Object> data = confirmation != null
+                ? Map.of("assistantMessage",Map.of("content",confirmation),"actions",List.of(),"recommendations",List.of())
+                : agentGatewayClient.sendMessage(userId, authHeader, sessionId,
                 AgentGatewayClient.ShoppingGuideMessageBody.of(text, clientContext));
 
         Instant now = Instant.now();

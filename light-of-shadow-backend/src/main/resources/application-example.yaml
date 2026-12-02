@@ -61,6 +61,7 @@ app:
 
 # Python Agent 网关（导购消息转发；不可用时直接报错，不回退）
 agent:
+  internal-token: ${AGENT_INTERNAL_TOKEN:}
   base-url: ${AGENT_BASE_URL:http://127.0.0.1:8000}
   connect-timeout-ms: 2000
   read-timeout-ms: 35000
