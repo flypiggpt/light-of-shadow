@@ -3,7 +3,9 @@ package com.yan.client.ui.settings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -43,12 +45,16 @@ import com.yan.client.settings.AppSettings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import com.yan.client.ui.theme.NightBackground
-import com.yan.client.ui.theme.NightSurface
-import com.yan.client.ui.theme.BeaconLight
-import com.yan.client.ui.theme.BeaconAccent
-import com.yan.client.ui.theme.NightText
-import com.yan.client.ui.theme.NightMuted
+import com.yan.client.ui.theme.AppBg
+import com.yan.client.ui.theme.AppSurface
+import com.yan.client.ui.theme.AppSoftFill
+import com.yan.client.ui.theme.AppOnSoft
+import com.yan.client.ui.theme.AppAccent
+import com.yan.client.ui.theme.AppAccentText
+import com.yan.client.ui.theme.AppText
+import com.yan.client.ui.theme.AppTextMuted
+import com.yan.client.ui.theme.AppThemeState
+import com.yan.client.ui.theme.ThemeMode
 
 @Composable
 fun SettingsScreen(
@@ -62,7 +68,7 @@ fun SettingsScreen(
 
     Scaffold(
         modifier = modifier,
-        containerColor = NightBackground
+        containerColor = AppBg
     ) { innerPadding ->
         Column(
             modifier = Modifier
@@ -70,7 +76,7 @@ fun SettingsScreen(
                 .padding(innerPadding)
                 .background(
                     brush = Brush.verticalGradient(
-                        colors = listOf(NightBackground, NightBackground.copy(alpha = 0.95f))
+                        colors = listOf(AppBg, AppBg.copy(alpha = 0.95f))
                     )
                 )
                 .verticalScroll(rememberScrollState())
@@ -85,17 +91,70 @@ fun SettingsScreen(
                 Text(
                     text = "设置",
                     style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.SemiBold),
-                    color = NightText
+                    color = AppText
                 )
                 Button(
                     onClick = onBack,
                     shape = RoundedCornerShape(14.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = NightSurface,
-                        contentColor = BeaconLight
+                        containerColor = AppSurface,
+                        contentColor = AppAccentText
                     )
                 ) {
                     Text("返回")
+                }
+            }
+
+            SettingsGroup(title = "外观") {
+                Text(
+                    text = "主题模式",
+                    color = AppText,
+                    style = MaterialTheme.typography.bodyLarge
+                )
+                Text(
+                    text = "「跟随系统」随手机深色模式自动切换",
+                    color = AppTextMuted,
+                    style = MaterialTheme.typography.bodySmall
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    val current = AppThemeState.mode.value
+                    listOf(
+                        ThemeMode.SYSTEM to "跟随系统",
+                        ThemeMode.LIGHT to "浅色",
+                        ThemeMode.DARK to "深色"
+                    ).forEach { (mode, label) ->
+                        val selected = current == mode
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(44.dp)
+                                .background(
+                                    if (selected) AppSoftFill else AppSurface,
+                                    RoundedCornerShape(14.dp)
+                                )
+                                .border(
+                                    BorderStroke(
+                                        1.dp,
+                                        if (selected) AppAccent else AppTextMuted.copy(alpha = 0.25f)
+                                    ),
+                                    RoundedCornerShape(14.dp)
+                                )
+                                .clickable {
+                                    AppThemeState.mode.value = mode
+                                    AppSettings.themeMode = mode
+                                },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = label,
+                                color = if (selected) AppOnSoft else AppTextMuted,
+                                style = MaterialTheme.typography.titleSmall
+                            )
+                        }
+                    }
                 }
             }
 
@@ -136,8 +195,8 @@ fun SettingsScreen(
                     modifier = Modifier.fillMaxWidth().height(48.dp),
                     shape = RoundedCornerShape(14.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = NightSurface,
-                        contentColor = BeaconLight
+                        containerColor = AppSurface,
+                        contentColor = AppAccentText
                     )
                 ) {
                     Text("测试语音播报")
@@ -162,10 +221,10 @@ fun SettingsScreen(
                         .height(52.dp),
                     shape = RoundedCornerShape(16.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = NightSurface,
-                        contentColor = BeaconLight
+                        containerColor = AppSurface,
+                        contentColor = AppAccentText
                     ),
-                    border = BorderStroke(1.dp, BeaconAccent.copy(alpha = 0.7f))
+                    border = BorderStroke(1.dp, AppAccent.copy(alpha = 0.7f))
                 ) {
                     Text("退出登录")
                 }
@@ -192,12 +251,13 @@ private fun SettingsGroup(
         Text(
             text = title,
             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Medium),
-            color = NightMuted
+            color = AppTextMuted
         )
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(NightSurface, RoundedCornerShape(20.dp))
+                .shadow(elevation = 3.dp, shape = RoundedCornerShape(20.dp), clip = false)
+                .background(AppSurface, RoundedCornerShape(20.dp))
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
@@ -219,15 +279,15 @@ private fun SettingsSwitchRow(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            Text(text = title, color = NightText, style = MaterialTheme.typography.bodyLarge)
-            Text(text = subtitle, color = NightMuted, style = MaterialTheme.typography.bodySmall)
+            Text(text = title, color = AppText, style = MaterialTheme.typography.bodyLarge)
+            Text(text = subtitle, color = AppTextMuted, style = MaterialTheme.typography.bodySmall)
         }
         Switch(
             checked = checked,
             onCheckedChange = onCheckedChange,
             colors = SwitchDefaults.colors(
-                checkedThumbColor = BeaconLight,
-                checkedTrackColor = BeaconAccent.copy(alpha = 0.45f)
+                checkedThumbColor = AppAccentText,
+                checkedTrackColor = AppAccent.copy(alpha = 0.45f)
             )
         )
     }
@@ -244,10 +304,10 @@ private fun SettingsSliderRow(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Text(text = title, color = NightText, style = MaterialTheme.typography.bodyLarge)
+            Text(text = title, color = AppText, style = MaterialTheme.typography.bodyLarge)
             Text(
                 text = String.format("%.1fx", value),
-                color = NightMuted,
+                color = AppTextMuted,
                 style = MaterialTheme.typography.bodyMedium
             )
         }
@@ -269,13 +329,13 @@ private fun SettingsTextRow(title: String, value: String) {
     ) {
         Text(
             text = title,
-            color = NightMuted,
+            color = AppTextMuted,
             style = MaterialTheme.typography.bodyMedium,
             modifier = Modifier.padding(end = 12.dp)
         )
         Text(
             text = value,
-            color = NightText,
+            color = AppText,
             style = MaterialTheme.typography.bodyMedium,
             modifier = Modifier.weight(1f, fill = false)
         )

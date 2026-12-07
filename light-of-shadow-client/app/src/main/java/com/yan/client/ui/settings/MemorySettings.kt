@@ -42,11 +42,11 @@ fun MemorySettings() {
         for (row in rows) TextButton(onClick={
             name=row.getString("name"); value=row.getString("value"); domain=row.getString("scope")
             editing=true; open=true
-        }) { Text(nameText(row),color=NightText) }
+        }) { Text(nameText(row),color=AppText) }
         TextButton(enabled=!busy,onClick={ name=""; value=""; domain="shared"; editing=false; open=true }) {
-            Text("添加记忆",color=BeaconLight)
+            Text("添加记忆",color=AppAccentText)
         }
-        if (error.isNotBlank()) Text(error,color=NightMuted)
+        if (error.isNotBlank()) Text(error,color=AppTextMuted)
     }
     if (open) AlertDialog(onDismissRequest={if (!busy) open=false},title={Text(if(editing) "编辑记忆" else "添加记忆")},
         text={ Column {

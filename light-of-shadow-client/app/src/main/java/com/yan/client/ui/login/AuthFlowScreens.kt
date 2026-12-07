@@ -46,12 +46,13 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.yan.client.R
-import com.yan.client.ui.theme.NightBackground
-import com.yan.client.ui.theme.NightSurface
-import com.yan.client.ui.theme.BeaconLight
-import com.yan.client.ui.theme.BeaconAccent
-import com.yan.client.ui.theme.NightText
-import com.yan.client.ui.theme.NightMuted
+import com.yan.client.ui.theme.AppBg
+import com.yan.client.ui.theme.AppSurface
+import com.yan.client.ui.theme.AppAccentText
+import com.yan.client.ui.theme.AppSoftFill
+import com.yan.client.ui.theme.AppAccent
+import com.yan.client.ui.theme.AppText
+import com.yan.client.ui.theme.AppTextMuted
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -77,14 +78,14 @@ fun RegisterScreen(
     Scaffold(
         modifier = modifier,
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-        containerColor = NightBackground
+        containerColor = AppBg
     ) { innerPadding ->
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .background(
                     brush = Brush.verticalGradient(
-                        colors = listOf(NightBackground, NightBackground.copy(alpha = 0.95f))
+                        colors = listOf(AppBg, AppBg.copy(alpha = 0.95f))
                     )
                 )
                 .padding(innerPadding)
@@ -239,15 +240,15 @@ fun RegisterScreen(
                                 .fillMaxWidth()
                                 .height(56.dp)
                                 .border(
-                                    BorderStroke(1.6.dp, Brush.linearGradient(listOf(BeaconAccent, BeaconLight))),
+                                    BorderStroke(1.6.dp, Brush.linearGradient(listOf(AppAccent, AppSoftFill))),
                                     RoundedCornerShape(18.dp)
                                 ),
                             shape = RoundedCornerShape(18.dp),
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = NightSurface,
-                                contentColor = BeaconLight,
-                                disabledContainerColor = NightSurface.copy(alpha = 0.65f),
-                                disabledContentColor = NightMuted
+                                containerColor = AppSurface,
+                                contentColor = AppAccentText,
+                                disabledContainerColor = AppSurface.copy(alpha = 0.65f),
+                                disabledContentColor = AppTextMuted
                             ),
                             elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp)
                         ) {
@@ -286,14 +287,14 @@ fun ForgotPasswordScreen(
     Scaffold(
         modifier = modifier,
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-        containerColor = NightBackground
+        containerColor = AppBg
     ) { innerPadding ->
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .background(
                     brush = Brush.verticalGradient(
-                        colors = listOf(NightBackground, NightBackground.copy(alpha = 0.95f))
+                        colors = listOf(AppBg, AppBg.copy(alpha = 0.95f))
                     )
                 )
                 .padding(innerPadding)
@@ -347,13 +348,13 @@ fun ForgotPasswordScreen(
                                     .fillMaxWidth()
                                     .height(56.dp)
                                     .border(
-                                        BorderStroke(1.6.dp, Brush.linearGradient(listOf(BeaconAccent, BeaconLight))),
+                                        BorderStroke(1.6.dp, Brush.linearGradient(listOf(AppAccent, AppSoftFill))),
                                         RoundedCornerShape(18.dp)
                                     ),
                                 shape = RoundedCornerShape(18.dp),
                                 colors = ButtonDefaults.buttonColors(
-                                    containerColor = NightSurface,
-                                    contentColor = BeaconLight
+                                    containerColor = AppSurface,
+                                    contentColor = AppAccentText
                                 ),
                                 elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp)
                             ) {
@@ -408,13 +409,13 @@ fun ForgotPasswordScreen(
                                     .fillMaxWidth()
                                     .height(56.dp)
                                     .border(
-                                        BorderStroke(1.6.dp, Brush.linearGradient(listOf(BeaconAccent, BeaconLight))),
+                                        BorderStroke(1.6.dp, Brush.linearGradient(listOf(AppAccent, AppSoftFill))),
                                         RoundedCornerShape(18.dp)
                                     ),
                                 shape = RoundedCornerShape(18.dp),
                                 colors = ButtonDefaults.buttonColors(
-                                    containerColor = NightSurface,
-                                    contentColor = BeaconLight
+                                    containerColor = AppSurface,
+                                    contentColor = AppAccentText
                                 ),
                                 elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp)
                             ) {
@@ -442,9 +443,9 @@ private fun AuthTopBar(
         verticalAlignment = Alignment.CenterVertically
     ) {
         TextButton(onClick = onBack, contentPadding = PaddingValues(0.dp)) {
-            Text(text = stringResource(R.string.back_text), color = BeaconAccent)
+            Text(text = stringResource(R.string.back_text), color = AppAccent)
         }
-        Text(text = title, style = MaterialTheme.typography.titleLarge, color = NightText)
+        Text(text = title, style = MaterialTheme.typography.titleLarge, color = AppText)
         Box(modifier = Modifier.padding(horizontal = 20.dp))
     }
 }
@@ -454,7 +455,7 @@ private fun AuthCard(content: @Composable () -> Unit) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .background(NightSurface, RoundedCornerShape(24.dp))
+            .background(AppSurface, RoundedCornerShape(24.dp))
                 .padding(20.dp)
     ) {
         content()
@@ -491,9 +492,9 @@ private fun AuthInput(
                 ambientColor = Color.Black.copy(alpha = 0.14f),
                 spotColor = Color.Black.copy(alpha = 0.22f)
             )
-            .background(NightSurface, RoundedCornerShape(20.dp))
+            .background(AppSurface, RoundedCornerShape(20.dp))
             .border(
-                BorderStroke(1.dp, BeaconAccent.copy(alpha = 0.7f)),
+                BorderStroke(1.dp, AppAccent.copy(alpha = 0.7f)),
                 RoundedCornerShape(20.dp)
             )
             .padding(horizontal = 14.dp, vertical = 2.dp)
@@ -514,13 +515,13 @@ private fun AuthInput(
                 focusedIndicatorColor = Color.Transparent,
                 unfocusedIndicatorColor = Color.Transparent,
                 disabledIndicatorColor = Color.Transparent,
-                focusedTextColor = NightText,
-                unfocusedTextColor = NightText,
-                focusedLabelColor = BeaconAccent,
-                unfocusedLabelColor = NightMuted,
-                focusedPlaceholderColor = NightMuted.copy(alpha = 0.72f),
-                unfocusedPlaceholderColor = NightMuted.copy(alpha = 0.72f),
-                cursorColor = BeaconAccent
+                focusedTextColor = AppText,
+                unfocusedTextColor = AppText,
+                focusedLabelColor = AppAccent,
+                unfocusedLabelColor = AppTextMuted,
+                focusedPlaceholderColor = AppTextMuted.copy(alpha = 0.72f),
+                unfocusedPlaceholderColor = AppTextMuted.copy(alpha = 0.72f),
+                cursorColor = AppAccent
             )
         )
     }
@@ -538,14 +539,14 @@ private fun DarkGoldAccentBar() {
             modifier = Modifier
                 .fillMaxWidth(0.78f)
                 .height(1.dp)
-                .background(Brush.linearGradient(listOf(Color.Transparent, BeaconLight, Color.Transparent)))
+                .background(Brush.linearGradient(listOf(Color.Transparent, AppAccent, Color.Transparent)))
         )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             repeat(3) { index ->
                 Box(
                     modifier = Modifier
                         .size(width = if (index == 1) 18.dp else 10.dp, height = if (index == 1) 4.dp else 2.dp)
-                        .background(BeaconAccent, RoundedCornerShape(99.dp))
+                        .background(AppAccent, RoundedCornerShape(99.dp))
                 )
             }
         }

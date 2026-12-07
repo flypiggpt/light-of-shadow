@@ -59,11 +59,12 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         AppSettings.init(applicationContext)
+        com.yan.client.ui.theme.AppThemeState.mode.value = AppSettings.themeMode
         ProactiveManager.ensureChannel(applicationContext)
         requestNotificationPermissionIfNeeded()
         startProactivePolling()
         setContent {
-            ClientTheme(darkTheme = false, dynamicColor = false) {
+            ClientTheme {
                 var route by remember {
                     mutableStateOf(
                         if (AppSettings.restoreSession()) AuthRoute.Main else AuthRoute.Login
@@ -101,9 +102,15 @@ class MainActivity : ComponentActivity() {
                 }
 
                 // 系统返回/侧滑返回：按层级往回，而不是退出 App
+                val themeDark = when (com.yan.client.ui.theme.AppThemeState.mode.value) {
+                    com.yan.client.ui.theme.ThemeMode.SYSTEM -> androidx.compose.foundation.isSystemInDarkTheme()
+                    com.yan.client.ui.theme.ThemeMode.LIGHT -> false
+                    com.yan.client.ui.theme.ThemeMode.DARK -> true
+                }
                 SideEffect {
+                    // 浅色主题用深色状态栏图标；导盲页取景器保持现行深色图标行为
                     WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars =
-                        route == AuthRoute.Guide
+                        route == AuthRoute.Guide || !themeDark
                 }
 
                 BackHandler(enabled = route != AuthRoute.Main && route != AuthRoute.Login) {
@@ -238,7 +245,7 @@ class MainActivity : ComponentActivity() {
 @Preview(showBackground = true)
 @Composable
 fun LoginScreenPreview() {
-    ClientTheme(darkTheme = false, dynamicColor = false) {
+    ClientTheme {
         LoginScreen()
     }
 }

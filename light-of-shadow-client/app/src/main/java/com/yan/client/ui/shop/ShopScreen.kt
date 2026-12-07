@@ -61,12 +61,14 @@ import coil.compose.AsyncImage
 import com.yan.client.R
 import com.yan.client.network.ApiClient
 import com.yan.client.proactive.ProactiveManager
-import com.yan.client.ui.theme.NightBackground
-import com.yan.client.ui.theme.NightSurface
-import com.yan.client.ui.theme.BeaconLight
-import com.yan.client.ui.theme.BeaconAccent
-import com.yan.client.ui.theme.NightText
-import com.yan.client.ui.theme.NightMuted
+import com.yan.client.ui.theme.AppBg
+import com.yan.client.ui.theme.AppSurface
+import com.yan.client.ui.theme.AppAccentText
+import com.yan.client.ui.theme.AppAccent
+import com.yan.client.ui.theme.AppText
+import com.yan.client.ui.theme.AppTextMuted
+import com.yan.client.ui.theme.AppSoftFill
+import com.yan.client.ui.theme.AppOnSoft
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -746,7 +748,7 @@ fun ShopScreen(
     Scaffold(
         modifier = modifier,
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-        containerColor = NightBackground
+        containerColor = AppBg
     ) { innerPadding ->
         Column(
             modifier = Modifier
@@ -754,7 +756,7 @@ fun ShopScreen(
                 .padding(innerPadding)
                 .background(
                     brush = Brush.verticalGradient(
-                        colors = listOf(NightBackground, NightBackground.copy(alpha = 0.95f))
+                        colors = listOf(AppBg, AppBg.copy(alpha = 0.95f))
                     )
                 )
                 .padding(horizontal = 18.dp, vertical = 16.dp),
@@ -979,18 +981,18 @@ private fun TopBar(onBack: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         TextButton(onClick = onBack, contentPadding = PaddingValues(0.dp)) {
-            Text(text = stringResource(R.string.shop_back), color = BeaconAccent)
+            Text(text = stringResource(R.string.shop_back), color = AppAccent)
         }
 
         Text(
             text = stringResource(R.string.shop_title),
             style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold),
-            color = NightText
+            color = AppText
         )
 
         Text(
             text = stringResource(R.string.shop_subtitle),
-            color = NightMuted,
+            color = AppTextMuted,
             style = MaterialTheme.typography.bodySmall
         )
     }
@@ -1011,21 +1013,21 @@ private fun SearchArea(
             onValueChange = onKeywordChange,
             modifier = Modifier
                 .weight(1f)
-                .background(NightSurface, RoundedCornerShape(16.dp)),
-            label = { Text(stringResource(R.string.shop_search_label), color = NightMuted) },
-            placeholder = { Text(stringResource(R.string.shop_search_hint), color = NightMuted.copy(alpha = 0.75f)) },
+                .background(AppSurface, RoundedCornerShape(16.dp)),
+            label = { Text(stringResource(R.string.shop_search_label), color = AppTextMuted) },
+            placeholder = { Text(stringResource(R.string.shop_search_hint), color = AppTextMuted.copy(alpha = 0.75f)) },
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
             keyboardActions = KeyboardActions(onSearch = { onSearchClick() }),
             singleLine = true,
             shape = RoundedCornerShape(16.dp),
             colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = BeaconAccent,
-                unfocusedBorderColor = BeaconAccent.copy(alpha = 0.45f),
-                focusedTextColor = NightText,
-                unfocusedTextColor = NightText,
-                cursorColor = BeaconAccent,
-                focusedContainerColor = NightSurface,
-                unfocusedContainerColor = NightSurface
+                focusedBorderColor = AppAccent,
+                unfocusedBorderColor = AppAccent.copy(alpha = 0.45f),
+                focusedTextColor = AppText,
+                unfocusedTextColor = AppText,
+                cursorColor = AppAccent,
+                focusedContainerColor = AppSurface,
+                unfocusedContainerColor = AppSurface
             )
         )
 
@@ -1053,7 +1055,7 @@ private fun TabBar(
                 modifier = Modifier
                     .weight(1f)
                     .heightIn(min = 48.dp)
-                    .background(if (selected) BeaconLight else NightSurface, RoundedCornerShape(14.dp))
+                    .background(if (selected) AppSoftFill else AppSurface, RoundedCornerShape(14.dp))
                     .selectable(selected = selected, role = Role.Tab, onClick = { onSelect(tab) }),
                 contentAlignment = Alignment.Center
             ) {
@@ -1064,7 +1066,7 @@ private fun TabBar(
                         ShopTab.Orders -> stringResource(R.string.shop_tab_orders)
                         ShopTab.Guide -> stringResource(R.string.shop_tab_guide)
                     },
-                    color = if (selected) NightBackground else NightMuted,
+                    color = if (selected) AppOnSoft else AppTextMuted,
                     style = MaterialTheme.typography.titleSmall
                 )
             }
@@ -1112,11 +1114,11 @@ private fun ProductList(
                     }
                     Text(
                         product.name,
-                        color = NightText,
+                        color = AppText,
                         style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold),
                         modifier = Modifier.clickable { onProductClick(product.id) }
                     )
-                    Text(product.description, color = NightMuted, style = MaterialTheme.typography.bodySmall)
+                    Text(product.description, color = AppTextMuted, style = MaterialTheme.typography.bodySmall)
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -1125,12 +1127,12 @@ private fun ProductList(
                         Column {
                             Text(
                                 text = centsToPrice(product.priceCent),
-                                color = BeaconLight,
+                                color = AppAccentText,
                                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
                             )
                             Text(
                                 text = stringResource(R.string.shop_stock_template, product.stock),
-                                color = NightMuted,
+                                color = AppTextMuted,
                                 style = MaterialTheme.typography.labelMedium
                             )
                         }
@@ -1151,7 +1153,7 @@ private fun ProductList(
                     if (loadingMore) {
                         Text(
                             text = stringResource(R.string.shop_loading),
-                            color = NightMuted,
+                            color = AppTextMuted,
                             style = MaterialTheme.typography.bodyMedium
                         )
                     } else {
@@ -1189,21 +1191,21 @@ private fun ShoppingGuidePanel(
                 ) {
                     Text(
                         text = stringResource(R.string.shop_guide_title),
-                        color = NightText,
+                        color = AppText,
                         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
                         modifier = Modifier.weight(1f)
                     )
                     TextButton(onClick = onNewChat, enabled = !loading) {
                         Text(
                             text = stringResource(R.string.shop_guide_new_chat),
-                            color = BeaconLight,
+                            color = AppAccentText,
                             style = MaterialTheme.typography.labelLarge
                         )
                     }
                 }
                 Text(
                     text = stringResource(R.string.shop_guide_hint),
-                    color = NightMuted,
+                    color = AppTextMuted,
                     style = MaterialTheme.typography.bodySmall
                 )
             }
@@ -1221,7 +1223,7 @@ private fun ShoppingGuidePanel(
                 item {
                     Text(
                         text = stringResource(R.string.shop_guide_recommendations),
-                        color = BeaconLight,
+                        color = AppAccentText,
                         style = MaterialTheme.typography.titleSmall
                     )
                 }
@@ -1242,12 +1244,12 @@ private fun ShoppingGuidePanel(
                                     )
                                 }
                             }
-                            Text(rec.name, color = NightText, style = MaterialTheme.typography.titleMedium)
-                            Text(rec.description, color = NightMuted, style = MaterialTheme.typography.bodySmall)
+                            Text(rec.name, color = AppText, style = MaterialTheme.typography.titleMedium)
+                            Text(rec.description, color = AppTextMuted, style = MaterialTheme.typography.bodySmall)
                             if (rec.reason.isNotBlank()) {
                                 Text(
                                     text = stringResource(R.string.shop_guide_reason_template, rec.reason),
-                                    color = NightMuted,
+                                    color = AppTextMuted,
                                     style = MaterialTheme.typography.labelMedium
                                 )
                             }
@@ -1259,12 +1261,12 @@ private fun ShoppingGuidePanel(
                                 Column {
                                     Text(
                                         text = centsToPrice(rec.priceCent),
-                                        color = BeaconLight,
+                                        color = AppAccentText,
                                         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
                                     )
                                     Text(
                                         text = stringResource(R.string.shop_stock_template, rec.stock),
-                                        color = NightMuted,
+                                        color = AppTextMuted,
                                         style = MaterialTheme.typography.labelSmall
                                     )
                                 }
@@ -1304,7 +1306,7 @@ private fun ShoppingGuidePanel(
                 item {
                     Text(
                         text = stringResource(R.string.shop_guide_thinking),
-                        color = NightMuted,
+                        color = AppTextMuted,
                         style = MaterialTheme.typography.bodySmall
                     )
                 }
@@ -1321,11 +1323,11 @@ private fun ShoppingGuidePanel(
                 onValueChange = onGuideInputChange,
                 modifier = Modifier
                     .weight(1f)
-                    .background(NightSurface, RoundedCornerShape(16.dp)),
+                    .background(AppSurface, RoundedCornerShape(16.dp)),
                 placeholder = {
                     Text(
                         stringResource(R.string.shop_guide_input_hint),
-                        color = NightMuted.copy(alpha = 0.75f)
+                        color = AppTextMuted.copy(alpha = 0.75f)
                     )
                 },
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
@@ -1333,13 +1335,13 @@ private fun ShoppingGuidePanel(
                 singleLine = true,
                 shape = RoundedCornerShape(16.dp),
                 colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = BeaconAccent,
-                    unfocusedBorderColor = BeaconAccent.copy(alpha = 0.45f),
-                    focusedTextColor = NightText,
-                    unfocusedTextColor = NightText,
-                    cursorColor = BeaconAccent,
-                    focusedContainerColor = NightSurface,
-                    unfocusedContainerColor = NightSurface
+                    focusedBorderColor = AppAccent,
+                    unfocusedBorderColor = AppAccent.copy(alpha = 0.45f),
+                    focusedTextColor = AppText,
+                    unfocusedTextColor = AppText,
+                    cursorColor = AppAccent,
+                    focusedContainerColor = AppSurface,
+                    unfocusedContainerColor = AppSurface
                 )
             )
 
@@ -1354,8 +1356,8 @@ private fun ShoppingGuidePanel(
 @Composable
 private fun GuideMessageBubble(message: GuideMessage) {
     val isUser = message.role == "user"
-    val bg = if (isUser) BeaconAccent.copy(alpha = 0.2f) else NightSurface
-    val textColor = if (isUser) NightText else NightMuted
+    val bg = if (isUser) AppAccent.copy(alpha = 0.2f) else AppSurface
+    val textColor = if (isUser) AppText else AppTextMuted
 
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -1366,7 +1368,7 @@ private fun GuideMessageBubble(message: GuideMessage) {
                 .fillMaxWidth(0.88f)
                 .background(bg, RoundedCornerShape(14.dp))
                 .border(
-                    BorderStroke(1.dp, BeaconAccent.copy(alpha = 0.55f)),
+                    BorderStroke(1.dp, AppAccent.copy(alpha = 0.55f)),
                     RoundedCornerShape(14.dp)
                 )
                 .padding(horizontal = 12.dp, vertical = 10.dp)
@@ -1404,15 +1406,15 @@ private fun CartList(
         items(lines, key = { it.itemId }) { line ->
             GoldCard {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(line.productName, color = NightText, style = MaterialTheme.typography.titleMedium)
-                    Text(centsToPrice(line.unitPriceCent), color = BeaconLight, style = MaterialTheme.typography.bodyMedium)
+                    Text(line.productName, color = AppText, style = MaterialTheme.typography.titleMedium)
+                    Text(centsToPrice(line.unitPriceCent), color = AppAccentText, style = MaterialTheme.typography.bodyMedium)
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         QuantityChip(text = "-", contentDescription = stringResource(R.string.shop_qty_decrease), onClick = { onDecrease(line) })
-                        Text(line.quantity.toString(), color = NightText)
+                        Text(line.quantity.toString(), color = AppText)
                         QuantityChip(text = "+", contentDescription = stringResource(R.string.shop_qty_increase), onClick = { onIncrease(line) })
                         Spacer(modifier = Modifier.weight(1f))
                         TextButton(onClick = { onRemove(line) }) {
-                            Text(stringResource(R.string.shop_remove), color = BeaconAccent)
+                            Text(stringResource(R.string.shop_remove), color = AppAccent)
                         }
                     }
                 }
@@ -1429,7 +1431,7 @@ private fun CartList(
                     Text(
                         text = stringResource(R.string.shop_total_template, centsToPrice(total)),
                         style = MaterialTheme.typography.titleMedium,
-                        color = BeaconLight
+                        color = AppAccentText
                     )
                     ActionButton(
                         text = stringResource(R.string.shop_checkout_button),
@@ -1455,7 +1457,7 @@ private fun ProactiveProposalCard(
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(
                 text = proposal.message,
-                color = NightText,
+                color = AppText,
                 style = MaterialTheme.typography.bodyLarge
             )
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -1496,22 +1498,22 @@ private fun OrderList(
                 Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
                     Text(
                         text = stringResource(R.string.shop_order_no_template, order.orderNo),
-                        color = NightText,
+                        color = AppText,
                         style = MaterialTheme.typography.titleSmall
                     )
                     Text(
                         text = stringResource(R.string.shop_order_status_template, order.status),
-                        color = NightMuted,
+                        color = AppTextMuted,
                         style = MaterialTheme.typography.bodySmall
                     )
                     Text(
                         text = stringResource(R.string.shop_order_amount_template, centsToPrice(order.totalCent)),
-                        color = BeaconLight,
+                        color = AppAccentText,
                         style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold)
                     )
                     Text(
                         text = stringResource(R.string.shop_order_time_template, order.createdAt),
-                        color = NightMuted,
+                        color = AppTextMuted,
                         style = MaterialTheme.typography.labelSmall
                     )
                 }
@@ -1521,7 +1523,7 @@ private fun OrderList(
         item {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                 TextButton(onClick = onRefresh) {
-                    Text(stringResource(R.string.shop_refresh_orders), color = BeaconAccent)
+                    Text(stringResource(R.string.shop_refresh_orders), color = AppAccent)
                 }
             }
         }
@@ -1544,7 +1546,7 @@ private fun EmptyState(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Text(title, color = NightMuted, style = MaterialTheme.typography.bodyLarge)
+                Text(title, color = AppTextMuted, style = MaterialTheme.typography.bodyLarge)
                 ActionButton(text = actionLabel, onClick = onAction)
             }
         }
@@ -1556,7 +1558,7 @@ private fun GoldCard(modifier: Modifier = Modifier, content: @Composable () -> U
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .background(NightSurface, RoundedCornerShape(20.dp))
+            .background(AppSurface, RoundedCornerShape(20.dp))
             .padding(18.dp)
     ) {
         content()
@@ -1572,8 +1574,8 @@ private fun ActionButton(
         onClick = onClick,
         shape = RoundedCornerShape(14.dp),
         colors = ButtonDefaults.buttonColors(
-            containerColor = BeaconLight,
-            contentColor = NightBackground
+            containerColor = AppSoftFill,
+            contentColor = AppOnSoft
         ),
         elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp)
     ) {
@@ -1592,15 +1594,15 @@ private fun QuantityChip(
             .width(28.dp)
             .height(28.dp)
             .semantics { this.contentDescription = contentDescription }
-            .background(NightSurface, RoundedCornerShape(8.dp))
+            .background(AppSurface, RoundedCornerShape(8.dp))
             .border(
-                BorderStroke(1.dp, BeaconAccent.copy(alpha = 0.7f)),
+                BorderStroke(1.dp, AppAccent.copy(alpha = 0.7f)),
                 RoundedCornerShape(8.dp)
             )
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
-        Text(text = text, color = BeaconLight, style = MaterialTheme.typography.titleSmall)
+        Text(text = text, color = AppAccentText, style = MaterialTheme.typography.titleSmall)
     }
 }
 

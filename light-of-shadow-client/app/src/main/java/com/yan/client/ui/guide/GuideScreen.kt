@@ -54,11 +54,14 @@ import androidx.core.content.ContextCompat
 import com.yan.client.R
 import com.yan.client.audio.TtsAlertManager
 import com.yan.client.settings.AppSettings
-import com.yan.client.ui.theme.NeumorphismBackground
-import com.yan.client.ui.theme.NeumorphismPrimary
-import com.yan.client.ui.theme.NeumorphismSurfacePressed
-import com.yan.client.ui.theme.NeumorphismTextPrimary
-import com.yan.client.ui.theme.NeumorphismTextSecondary
+import com.yan.client.ui.theme.AppBg
+import com.yan.client.ui.theme.AppSurface
+import com.yan.client.ui.theme.AppText
+import com.yan.client.ui.theme.AppTextMuted
+import com.yan.client.ui.theme.AppAccent
+import com.yan.client.ui.theme.AppOnAccent
+import com.yan.client.ui.theme.AppAccentText
+import com.yan.client.ui.theme.Cam
 import com.yan.client.vision.ObstacleDetection
 import com.yan.client.vision.ObstacleDetector
 import kotlinx.coroutines.launch
@@ -251,7 +254,7 @@ fun GuideScreen(
     Scaffold(
         modifier = modifier,
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-        containerColor = NeumorphismBackground
+        containerColor = AppBg
     ) { innerPadding ->
         if (!hasPermission) {
             PermissionRequestContent(
@@ -293,7 +296,7 @@ fun GuideScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .background(
-                                color = Color.Black.copy(alpha = 0.76f),
+                                color = Cam.scrim,
                                 shape = RoundedCornerShape(24.dp)
                             )
                             .padding(16.dp),
@@ -301,16 +304,16 @@ fun GuideScreen(
                     ) {
                         Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                             Button(enabled=!describing,onClick={ readScene() }) { Text("识别眼前") }
-                            if (describing) TextButton(onClick={ generation.incrementAndGet(); describing = false; sceneJob?.cancel(); ttsAlertManager.stopSpeech() }) { Text("恢复避障",color=Color.White) }
+                            if (describing) TextButton(onClick={ generation.incrementAndGet(); describing = false; sceneJob?.cancel(); ttsAlertManager.stopSpeech() }) { Text("恢复避障",color=Cam.text) }
                             if (!describing && description.isNotBlank()) {
-                                TextButton(onClick={readScene(replay=true)}) { Text("重听",color=Color.White) }
+                                TextButton(onClick={readScene(replay=true)}) { Text("重听",color=Cam.text) }
                             }
                         }
-                        if (description.isNotEmpty()) Text(description,color=Color.White)
+                        if (description.isNotEmpty()) Text(description,color=Cam.text)
                         Text(
                             text = if (describing) "识景中 · 实时避障已暂停" else latestAlert,
                             style = MaterialTheme.typography.titleMedium,
-                            color = Color.White
+                            color = Cam.text
                         )
                         Text(
                             text = if (describing) "结束后自动恢复，也可点「恢复避障」" else if (latestDetections.isEmpty()) {
@@ -319,7 +322,7 @@ fun GuideScreen(
                                 "识别到 ${latestDetections.size} 个目标，检测到障碍时将语音播报"
                             },
                             style = MaterialTheme.typography.bodyMedium,
-                            color = Color.White.copy(alpha = 0.88f)
+                            color = Cam.textDim
                         )
                         if (!describing) latestDetections.take(3).forEach { detection ->
                             DetectionPill(detection = detection)
@@ -337,8 +340,8 @@ fun GuideScreen(
                             },
                             shape = RoundedCornerShape(18.dp),
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = NeumorphismPrimary,
-                                contentColor = Color.White
+                                containerColor = Cam.accent,
+                                contentColor = Cam.text
                             )
                         ) {
                             Text(text = "测试语音")
@@ -361,15 +364,15 @@ private fun GuideTopBar(
         verticalAlignment = Alignment.CenterVertically
     ) {
         TextButton(onClick = onBack, contentPadding = PaddingValues(0.dp)) {
-            Text(text = stringResource(R.string.back_text), color = NeumorphismPrimary)
+            Text(text = stringResource(R.string.back_text), color = Cam.text)
         }
         Text(
             text = stringResource(R.string.guide_title),
             style = MaterialTheme.typography.titleLarge,
-            color = NeumorphismTextPrimary
+            color = Cam.text
         )
         TextButton(onClick = onLogout, contentPadding = PaddingValues(0.dp)) {
-            Text(text = stringResource(R.string.logout_text), color = NeumorphismTextPrimary)
+            Text(text = stringResource(R.string.logout_text), color = Cam.text)
         }
     }
 }
@@ -387,7 +390,7 @@ private fun PermissionRequestContent(
     ) {
         Surface(
             shape = RoundedCornerShape(28.dp),
-            color = NeumorphismSurfacePressed,
+            color = AppSurface,
             shadowElevation = 12.dp,
             modifier = Modifier.fillMaxWidth()
         ) {
@@ -399,25 +402,25 @@ private fun PermissionRequestContent(
                 Text(
                     text = stringResource(R.string.camera_permission_title),
                     style = MaterialTheme.typography.titleLarge,
-                    color = NeumorphismTextPrimary
+                    color = AppText
                 )
                 Text(
                     text = stringResource(R.string.camera_permission_desc),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = NeumorphismTextSecondary
+                    color = AppTextMuted
                 )
                 Button(
                     onClick = onRequestPermission,
                     shape = RoundedCornerShape(18.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = NeumorphismPrimary,
-                        contentColor = Color.White
+                        containerColor = AppAccent,
+                        contentColor = AppOnAccent
                     )
                 ) {
                     Text(text = stringResource(R.string.allow_camera_button))
                 }
                 TextButton(onClick = onBack) {
-                    Text(text = stringResource(R.string.back_text), color = NeumorphismPrimary)
+                    Text(text = stringResource(R.string.back_text), color = AppAccentText)
                 }
             }
         }
@@ -430,7 +433,7 @@ private fun DetectionPill(detection: ObstacleDetection) {
         modifier = Modifier
             .fillMaxWidth()
             .background(
-                color = NeumorphismSurfacePressed,
+                color = Cam.pillBg,
                 shape = RoundedCornerShape(16.dp)
             )
             .padding(horizontal = 12.dp, vertical = 8.dp)
@@ -438,7 +441,7 @@ private fun DetectionPill(detection: ObstacleDetection) {
         Text(
             text = detection.alertText,
             style = MaterialTheme.typography.bodyMedium,
-            color = NeumorphismTextPrimary
+            color = Cam.pillText
         )
     }
 }

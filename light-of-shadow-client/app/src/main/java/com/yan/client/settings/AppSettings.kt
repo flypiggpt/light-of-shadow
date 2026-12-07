@@ -3,6 +3,7 @@ package com.yan.client.settings
 import android.content.Context
 import android.content.SharedPreferences
 import com.yan.client.network.TokenStore
+import com.yan.client.ui.theme.ThemeMode
 
 /**
  * 应用设置持久化（SharedPreferences）。
@@ -14,6 +15,7 @@ object AppSettings {
     private const val KEY_ALERT_SOUND = "alert_sound_enabled"
     private const val KEY_TTS = "tts_enabled"
     private const val KEY_SPEECH_RATE = "speech_rate"
+    private const val KEY_THEME_MODE = "theme_mode"
     private const val KEY_ACCOUNT = "account"
     private const val KEY_NICKNAME = "nickname"
     private const val KEY_ACCESS_TOKEN = "access_token"
@@ -45,6 +47,11 @@ object AppSettings {
     var speechRate: Float
         get() = safePrefs.getFloat(KEY_SPEECH_RATE, 1.0f)
         set(value) = safePrefs.edit().putFloat(KEY_SPEECH_RATE, value.coerceIn(0.6f, 1.4f)).apply()
+
+    var themeMode: ThemeMode
+        get() = runCatching { ThemeMode.valueOf(safePrefs.getString(KEY_THEME_MODE, ThemeMode.SYSTEM.name)!!) }
+            .getOrDefault(ThemeMode.SYSTEM)
+        set(value) = safePrefs.edit().putString(KEY_THEME_MODE, value.name).apply()
 
     var account: String
         get() = safePrefs.getString(KEY_ACCOUNT, "") ?: ""
