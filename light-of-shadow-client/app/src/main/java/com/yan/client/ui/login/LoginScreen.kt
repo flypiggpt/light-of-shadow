@@ -54,7 +54,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.yan.client.R
-import com.yan.client.ui.theme.NeumorphismSurfacePressed
 import com.yan.client.network.ApiClient
 import com.yan.client.settings.AppSettings
 import kotlinx.coroutines.Dispatchers
@@ -85,14 +84,14 @@ fun LoginScreen(
 	Scaffold(
 		modifier = modifier,
 		snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-		containerColor = NightBackground
+		containerColor = AppBg
 	) { innerPadding ->
 		Box(
 			modifier = Modifier
 				.fillMaxSize()
 				.background(
 					brush = Brush.verticalGradient(
-						colors = listOf(NightBackground, NightBackground.copy(alpha = 0.95f))
+						colors = listOf(AppBg, AppBg.copy(alpha = 0.95f))
 					)
 				)
 				.padding(innerPadding)
@@ -116,12 +115,12 @@ fun LoginScreen(
 							Text(
 								text = stringResource(R.string.login_card_title),
 								style = MaterialTheme.typography.headlineMedium,
-								color = NightText
+								color = AppText
 							)
 							Text(
 								text = stringResource(R.string.login_card_desc),
 								style = MaterialTheme.typography.bodyMedium,
-								color = NightMuted
+								color = AppTextMuted
 							)
 						}
 
@@ -239,8 +238,8 @@ fun LoginScreen(
 										.height(52.dp),
 									shape = RoundedCornerShape(16.dp),
 									colors = ButtonDefaults.buttonColors(
-										containerColor = BeaconAccent.copy(alpha = 0.9f),
-										contentColor = NightBackground
+										containerColor = AppAccent.copy(alpha = 0.9f),
+										contentColor = AppOnAccent
 									)
 								) {
 									Text(stringResource(R.string.send_code_button), style = MaterialTheme.typography.labelLarge)
@@ -263,7 +262,7 @@ fun LoginScreen(
 						) {
 							Text(
 								text = stringResource(if (loginByCode) R.string.login_by_password else R.string.login_by_code),
-								color = BeaconAccent,
+								color = AppAccent,
 								style = MaterialTheme.typography.labelLarge
 							)
 						}
@@ -289,10 +288,10 @@ fun LoginScreen(
 								.height(56.dp),
 							shape = RoundedCornerShape(18.dp),
 							colors = ButtonDefaults.buttonColors(
-								containerColor = BeaconLight,
-								contentColor = NightBackground,
-								disabledContainerColor = NightBackground,
-								disabledContentColor = NightMuted
+								containerColor = AppSoftFill,
+								contentColor = AppOnSoft,
+								disabledContainerColor = AppSurfacePressed,
+								disabledContentColor = AppTextMuted
 							),
 							elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp)
 						) {
@@ -315,7 +314,7 @@ fun LoginScreen(
 							) {
 								Text(
 									text = stringResource(R.string.register_text),
-									color = BeaconAccent,
+									color = AppAccent,
 									style = MaterialTheme.typography.labelLarge
 								)
 							}
@@ -328,7 +327,7 @@ fun LoginScreen(
 							) {
 								Text(
 									text = stringResource(R.string.forgot_password_text),
-									color = NightMuted,
+									color = AppTextMuted,
 									style = MaterialTheme.typography.labelLarge
 								)
 							}
@@ -348,22 +347,22 @@ private fun BrandHeader() {
 		verticalArrangement = Arrangement.spacedBy(10.dp)
 	) {
 		androidx.compose.foundation.Canvas(Modifier.size(52.dp)) {
-			drawCircle(BeaconLight.copy(alpha = 0.15f))
-			drawCircle(BeaconLight, size.minDimension * 0.32f,
+			drawCircle(AppAccentText.copy(alpha = 0.15f))
+			drawCircle(AppAccentText, size.minDimension * 0.32f,
 				style = androidx.compose.ui.graphics.drawscope.Stroke(1.5.dp.toPx()))
-			drawCircle(BeaconLight, size.minDimension * 0.13f)
+			drawCircle(AppAccentText, size.minDimension * 0.13f)
 		}
 
 		Text(
 			text = stringResource(R.string.login_title),
 			style = MaterialTheme.typography.headlineLarge,
-			color = NightText
+			color = AppText
 		)
 
 		Text(
 			text = stringResource(R.string.login_subtitle),
 			style = MaterialTheme.typography.bodyMedium,
-			color = NightMuted,
+			color = AppTextMuted,
 			textAlign = TextAlign.Center
 		)
 	}
@@ -378,7 +377,7 @@ private fun NeumorphicSurface(
 ) {
 	Box(
 		modifier = modifier
-			.background(NightSurface, shape)
+			.background(AppSurface, shape)
 			.padding(contentPadding)
 	) {
 		content()
@@ -407,27 +406,27 @@ private fun NeumorphicTextField(
 			modifier = Modifier.fillMaxWidth(),
 			singleLine = true,
 			label = { Text(text = label) },
-			placeholder = { Text(text = placeholder, color = NightMuted.copy(alpha = 0.75f)) },
+			placeholder = { Text(text = placeholder, color = AppTextMuted.copy(alpha = 0.75f)) },
 			visualTransformation = if (isPassword) PasswordVisualTransformation() else VisualTransformation.None,
 			keyboardOptions = keyboardOptions,
 			keyboardActions = keyboardActions,
 			colors = TextFieldDefaults.colors(
-				focusedContainerColor = NightBackground,
-				unfocusedContainerColor = NightBackground,
+				focusedContainerColor = AppBg,
+				unfocusedContainerColor = AppBg,
 				disabledContainerColor = Color.Transparent,
-				focusedTextColor = NightText,
-				unfocusedTextColor = NightText,
-				disabledTextColor = NightMuted,
-				cursorColor = BeaconAccent,
-				focusedIndicatorColor = BeaconAccent,
+				focusedTextColor = AppText,
+				unfocusedTextColor = AppText,
+				disabledTextColor = AppTextMuted,
+				cursorColor = AppAccent,
+				focusedIndicatorColor = AppAccent,
 				unfocusedIndicatorColor = Color.Transparent,
 				disabledIndicatorColor = Color.Transparent,
-				focusedLabelColor = BeaconAccent,
-				unfocusedLabelColor = NightMuted,
-				focusedPlaceholderColor = NightMuted.copy(alpha = 0.7f),
-				unfocusedPlaceholderColor = NightMuted.copy(alpha = 0.7f)
+				focusedLabelColor = AppAccent,
+				unfocusedLabelColor = AppTextMuted,
+				focusedPlaceholderColor = AppTextMuted.copy(alpha = 0.7f),
+				unfocusedPlaceholderColor = AppTextMuted.copy(alpha = 0.7f)
 			),
-			textStyle = MaterialTheme.typography.bodyLarge.copy(color = NightText),
+			textStyle = MaterialTheme.typography.bodyLarge.copy(color = AppText),
 			shape = RoundedCornerShape(22.dp)
 		)
 	}

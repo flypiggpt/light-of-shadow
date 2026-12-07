@@ -36,15 +36,16 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
-import com.yan.client.ui.theme.NightBackground
-import com.yan.client.ui.theme.NightSurface
-import com.yan.client.ui.theme.BeaconLight
-import com.yan.client.ui.theme.BeaconAccent
-import com.yan.client.ui.theme.NightText
-import com.yan.client.ui.theme.NightMuted
+import com.yan.client.ui.theme.AppBg
+import com.yan.client.ui.theme.AppSurface
+import com.yan.client.ui.theme.AppAccentText
+import com.yan.client.ui.theme.AppAccent
+import com.yan.client.ui.theme.AppText
+import com.yan.client.ui.theme.AppTextMuted
+import com.yan.client.ui.theme.AppOnAccent
 
 private val goldColors = @Composable {
-    Triple(NightText, NightMuted, BeaconLight)
+    Triple(AppText, AppTextMuted, AppAccentText)
 }
 
 @Composable
@@ -56,9 +57,9 @@ internal fun ProductDetailContent(
 ) {
     if (product == null) {
         Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center) {
-            Text(if (loading) "加载中…" else "商品不存在", color = NightMuted)
+            Text(if (loading) "加载中…" else "商品不存在", color = AppTextMuted)
             Spacer(Modifier.height(12.dp))
-            Button(onClick = onBack, colors = ButtonDefaults.buttonColors(containerColor = BeaconAccent)) {
+            Button(onClick = onBack, colors = ButtonDefaults.buttonColors(containerColor = AppAccent)) {
                 Text("返回")
             }
         }
@@ -68,7 +69,7 @@ internal fun ProductDetailContent(
         Row(verticalAlignment = Alignment.CenterVertically) {
             OutlinedButton(onClick = onBack) { Text("← 返回") }
             Spacer(Modifier.width(8.dp))
-            Text("商品详情", style = MaterialTheme.typography.titleLarge, color = NightText)
+            Text("商品详情", style = MaterialTheme.typography.titleLarge, color = AppText)
         }
 
         product.coverUrl?.let { url ->
@@ -82,17 +83,17 @@ internal fun ProductDetailContent(
             }
         }
 
-        Text(product.name, style = MaterialTheme.typography.headlineSmall, color = NightText)
-        Text(centsToPrice(product.priceCent), style = MaterialTheme.typography.headlineMedium, color = BeaconLight)
-        Text("库存 ${product.stock}", color = NightMuted)
-        Text(product.description, color = NightMuted, style = MaterialTheme.typography.bodyMedium)
+        Text(product.name, style = MaterialTheme.typography.headlineSmall, color = AppText)
+        Text(centsToPrice(product.priceCent), style = MaterialTheme.typography.headlineMedium, color = AppAccentText)
+        Text("库存 ${product.stock}", color = AppTextMuted)
+        Text(product.description, color = AppTextMuted, style = MaterialTheme.typography.bodyMedium)
 
         Button(
             onClick = onAddCart,
             modifier = Modifier.fillMaxWidth().height(48.dp),
             enabled = product.stock > 0,
             shape = RoundedCornerShape(14.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = BeaconAccent, contentColor = BeaconLight)
+            colors = ButtonDefaults.buttonColors(containerColor = AppAccent, contentColor = AppOnAccent)
         ) {
             Text(if (product.stock > 0) "加入购物车" else "暂时缺货")
         }
@@ -127,25 +128,25 @@ internal fun AddressListContent(
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             OutlinedButton(onClick = onBack) { Text("← 返回") }
             Spacer(Modifier.width(8.dp))
-            Text("收货地址", style = MaterialTheme.typography.titleLarge, color = NightText)
+            Text("收货地址", style = MaterialTheme.typography.titleLarge, color = AppText)
             Spacer(Modifier.weight(1f))
             Button(
                 onClick = {
                     editId = null; name = ""; phone = ""; detail = ""; isDefault = false
                     showForm = true
                 },
-                colors = ButtonDefaults.buttonColors(containerColor = BeaconAccent, contentColor = BeaconLight)
+                colors = ButtonDefaults.buttonColors(containerColor = AppAccent, contentColor = AppOnAccent)
             ) { Text("新增") }
         }
 
         if (showForm) {
-            Card(colors = CardDefaults.cardColors(containerColor = NightSurface), shape = RoundedCornerShape(12.dp)) {
+            Card(colors = CardDefaults.cardColors(containerColor = AppSurface), shape = RoundedCornerShape(12.dp)) {
                 Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("收货人") }, modifier = Modifier.fillMaxWidth())
                     OutlinedTextField(value = phone, onValueChange = { phone = it }, label = { Text("手机号") }, modifier = Modifier.fillMaxWidth())
                     OutlinedTextField(value = detail, onValueChange = { detail = it }, label = { Text("详细地址") }, modifier = Modifier.fillMaxWidth())
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("默认地址", color = NightMuted)
+                        Text("默认地址", color = AppTextMuted)
                         Switch(checked = isDefault, onCheckedChange = { isDefault = it })
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -156,7 +157,7 @@ internal fun AddressListContent(
                                     showForm = false
                                 }
                             },
-                            colors = ButtonDefaults.buttonColors(containerColor = BeaconAccent, contentColor = BeaconLight)
+                            colors = ButtonDefaults.buttonColors(containerColor = AppAccent, contentColor = AppOnAccent)
                         ) { Text("保存") }
                         OutlinedButton(onClick = { showForm = false }) { Text("取消") }
                     }
@@ -167,16 +168,16 @@ internal fun AddressListContent(
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             items(addresses, key = { it.id }) { addr ->
                 Card(
-                    colors = CardDefaults.cardColors(containerColor = NightSurface),
+                    colors = CardDefaults.cardColors(containerColor = AppSurface),
                     shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                         RadioButton(selected = addr.id == selectedId, onClick = { onSelect(addr) })
                         Column(Modifier.weight(1f)) {
-                            Text("${addr.receiverName}  ${addr.phone}", color = NightText)
-                            Text(addr.detail, color = NightMuted, style = MaterialTheme.typography.bodySmall)
-                            if (addr.isDefault) Text("默认", color = BeaconLight, style = MaterialTheme.typography.labelSmall)
+                            Text("${addr.receiverName}  ${addr.phone}", color = AppText)
+                            Text(addr.detail, color = AppTextMuted, style = MaterialTheme.typography.bodySmall)
+                            if (addr.isDefault) Text("默认", color = AppAccentText, style = MaterialTheme.typography.labelSmall)
                         }
                         OutlinedButton(onClick = {
                             editId = addr.id; name = addr.receiverName; phone = addr.phone
@@ -208,19 +209,19 @@ internal fun OrderConfirmContent(
         Row(verticalAlignment = Alignment.CenterVertically) {
             OutlinedButton(onClick = onBack) { Text("← 返回") }
             Spacer(Modifier.width(8.dp))
-            Text("确认订单", style = MaterialTheme.typography.titleLarge, color = NightText)
+            Text("确认订单", style = MaterialTheme.typography.titleLarge, color = AppText)
         }
 
         // 地址
-        Card(colors = CardDefaults.cardColors(containerColor = NightSurface), shape = RoundedCornerShape(12.dp)) {
+        Card(colors = CardDefaults.cardColors(containerColor = AppSurface), shape = RoundedCornerShape(12.dp)) {
             Row(Modifier.padding(12.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     val addr = addresses.find { it.id == selectedAddressId }
                     if (addr != null) {
-                        Text("${addr.receiverName}  ${addr.phone}", color = NightText)
-                        Text(addr.detail, color = NightMuted, style = MaterialTheme.typography.bodySmall)
+                        Text("${addr.receiverName}  ${addr.phone}", color = AppText)
+                        Text(addr.detail, color = AppTextMuted, style = MaterialTheme.typography.bodySmall)
                     } else {
-                        Text("请选择收货地址", color = NightMuted)
+                        Text("请选择收货地址", color = AppTextMuted)
                     }
                 }
                 OutlinedButton(onClick = onSelectAddress) { Text("选择地址") }
@@ -228,21 +229,21 @@ internal fun OrderConfirmContent(
         }
 
         // 商品清单
-        Card(colors = CardDefaults.cardColors(containerColor = NightSurface), shape = RoundedCornerShape(12.dp)) {
+        Card(colors = CardDefaults.cardColors(containerColor = AppSurface), shape = RoundedCornerShape(12.dp)) {
             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("商品清单", color = NightMuted, style = MaterialTheme.typography.labelLarge)
+                Text("商品清单", color = AppTextMuted, style = MaterialTheme.typography.labelLarge)
                 items.forEach { item ->
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text("${item.productName} ×${item.quantity}", color = NightText, modifier = Modifier.weight(1f))
-                        Text(centsToPrice(item.unitPriceCent * item.quantity), color = NightMuted)
+                        Text("${item.productName} ×${item.quantity}", color = AppText, modifier = Modifier.weight(1f))
+                        Text(centsToPrice(item.unitPriceCent * item.quantity), color = AppTextMuted)
                     }
                 }
             }
         }
 
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text("合计", color = NightText, style = MaterialTheme.typography.titleMedium)
-            Text(centsToPrice(totalCent), color = BeaconLight, style = MaterialTheme.typography.titleMedium)
+            Text("合计", color = AppText, style = MaterialTheme.typography.titleMedium)
+            Text(centsToPrice(totalCent), color = AppAccentText, style = MaterialTheme.typography.titleMedium)
         }
 
         Button(
@@ -250,7 +251,7 @@ internal fun OrderConfirmContent(
             enabled = selectedAddressId != null && !submitting,
             modifier = Modifier.fillMaxWidth().height(48.dp),
             shape = RoundedCornerShape(14.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = BeaconAccent, contentColor = BeaconLight)
+            colors = ButtonDefaults.buttonColors(containerColor = AppAccent, contentColor = AppOnAccent)
         ) {
             Text(if (submitting) "提交中…" else "提交订单")
         }
@@ -275,25 +276,25 @@ internal fun OrderDetailContent(
         Row(verticalAlignment = Alignment.CenterVertically) {
             OutlinedButton(onClick = onBack) { Text("← 返回") }
             Spacer(Modifier.width(8.dp))
-            Text("订单详情", style = MaterialTheme.typography.titleLarge, color = NightText)
+            Text("订单详情", style = MaterialTheme.typography.titleLarge, color = AppText)
         }
 
-        Card(colors = CardDefaults.cardColors(containerColor = NightSurface), shape = RoundedCornerShape(12.dp)) {
+        Card(colors = CardDefaults.cardColors(containerColor = AppSurface), shape = RoundedCornerShape(12.dp)) {
             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("订单号：$orderNo", color = NightText)
-                Text("状态：${statusText(status)}", color = BeaconLight)
-                Text("金额：${centsToPrice(totalCent)}", color = NightText)
-                if (!remark.isNullOrBlank()) Text("备注：$remark", color = NightMuted)
+                Text("订单号：$orderNo", color = AppText)
+                Text("状态：${statusText(status)}", color = AppAccentText)
+                Text("金额：${centsToPrice(totalCent)}", color = AppText)
+                if (!remark.isNullOrBlank()) Text("备注：$remark", color = AppTextMuted)
             }
         }
 
-        Card(colors = CardDefaults.cardColors(containerColor = NightSurface), shape = RoundedCornerShape(12.dp)) {
+        Card(colors = CardDefaults.cardColors(containerColor = AppSurface), shape = RoundedCornerShape(12.dp)) {
             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("商品", color = NightMuted, style = MaterialTheme.typography.labelLarge)
+                Text("商品", color = AppTextMuted, style = MaterialTheme.typography.labelLarge)
                 items.forEach { item ->
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text("${item.productName} ×${item.quantity}", color = NightText, modifier = Modifier.weight(1f))
-                        Text(centsToPrice(item.unitPriceCent * item.quantity), color = NightMuted)
+                        Text("${item.productName} ×${item.quantity}", color = AppText, modifier = Modifier.weight(1f))
+                        Text(centsToPrice(item.unitPriceCent * item.quantity), color = AppTextMuted)
                     }
                 }
             }
@@ -305,7 +306,7 @@ internal fun OrderDetailContent(
                     onClick = onPay,
                     modifier = Modifier.weight(1f).height(46.dp),
                     shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = BeaconAccent, contentColor = BeaconLight)
+                    colors = ButtonDefaults.buttonColors(containerColor = AppAccent, contentColor = AppOnAccent)
                 ) { Text("立即支付") }
             }
             if (canCancel) {
@@ -313,12 +314,12 @@ internal fun OrderDetailContent(
                     onClick = onCancel,
                     modifier = Modifier.weight(1f).height(46.dp),
                     shape = RoundedCornerShape(12.dp),
-                    border = BorderStroke(1.dp, BeaconAccent.copy(alpha = 0.6f))
+                    border = BorderStroke(1.dp, AppAccent.copy(alpha = 0.6f))
                 ) { Text("取消订单") }
             }
         }
 
-        if (loading) Text("处理中…", color = NightMuted)
+        if (loading) Text("处理中…", color = AppTextMuted)
     }
 }
 
