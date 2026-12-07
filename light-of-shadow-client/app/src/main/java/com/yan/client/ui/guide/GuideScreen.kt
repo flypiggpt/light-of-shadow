@@ -19,8 +19,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -303,7 +307,11 @@ fun GuideScreen(
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                            Button(enabled=!describing,onClick={ readScene() }) { Text("识别眼前") }
+                            Button(enabled=!describing,onClick={ readScene() }) {
+                                Icon(com.yan.client.ui.theme.AppIcons.Camera, null, modifier = Modifier.size(18.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text("识别眼前")
+                            }
                             if (describing) TextButton(onClick={ generation.incrementAndGet(); describing = false; sceneJob?.cancel(); ttsAlertManager.stopSpeech() }) { Text("恢复避障",color=Cam.text) }
                             if (!describing && description.isNotBlank()) {
                                 TextButton(onClick={readScene(replay=true)}) { Text("重听",color=Cam.text) }
@@ -344,6 +352,8 @@ fun GuideScreen(
                                 contentColor = Cam.text
                             )
                         ) {
+                            Icon(com.yan.client.ui.theme.AppIcons.Volume, null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(6.dp))
                             Text(text = "测试语音")
                         }
                     }
@@ -364,6 +374,8 @@ private fun GuideTopBar(
         verticalAlignment = Alignment.CenterVertically
     ) {
         TextButton(onClick = onBack, contentPadding = PaddingValues(0.dp)) {
+            Icon(com.yan.client.ui.theme.AppIcons.Back, null, tint = Cam.text, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(4.dp))
             Text(text = stringResource(R.string.back_text), color = Cam.text)
         }
         Text(

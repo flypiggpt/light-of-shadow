@@ -1,8 +1,12 @@
 package com.yan.client.ui.settings
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.yan.client.network.HomeApi
@@ -38,13 +42,31 @@ fun MemorySettings() {
         }
     }
     LaunchedEffect(Unit) { refresh() }
-    Column(verticalArrangement=Arrangement.spacedBy(6.dp)) {
-        for (row in rows) TextButton(onClick={
-            name=row.getString("name"); value=row.getString("value"); domain=row.getString("scope")
-            editing=true; open=true
-        }) { Text(nameText(row),color=AppText) }
-        TextButton(enabled=!busy,onClick={ name=""; value=""; domain="shared"; editing=false; open=true }) {
-            Text("添加记忆",color=AppAccentText)
+    Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
+        for (row in rows) Row(
+            Modifier.fillMaxWidth()
+                .background(AppSurface, RoundedCornerShape(12.dp))
+                .clickable {
+                    name=row.getString("name"); value=row.getString("value"); domain=row.getString("scope")
+                    editing=true; open=true
+                }
+                .padding(horizontal=12.dp, vertical=11.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(AppIcons.Sparkle, null, tint = AppAccentText, modifier = Modifier.size(16.dp))
+            Spacer(Modifier.width(9.dp))
+            Text(nameText(row), color = AppText, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+        }
+        Row(
+            Modifier.fillMaxWidth()
+                .background(AppSoftFill, RoundedCornerShape(12.dp))
+                .clickable(enabled=!busy) { name=""; value=""; domain="shared"; editing=false; open=true }
+                .padding(horizontal=12.dp, vertical=11.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(AppIcons.Add, null, tint = AppOnSoft, modifier = Modifier.size(16.dp))
+            Spacer(Modifier.width(9.dp))
+            Text("添加记忆", color = AppOnSoft, style = MaterialTheme.typography.bodyMedium)
         }
         if (error.isNotBlank()) Text(error,color=AppTextMuted)
     }
