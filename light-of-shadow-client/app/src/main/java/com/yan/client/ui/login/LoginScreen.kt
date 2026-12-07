@@ -98,6 +98,17 @@ fun LoginScreen(
 				.padding(horizontal = 24.dp, vertical = 16.dp),
 			contentAlignment = Alignment.Center
 		) {
+			Box(
+				Modifier
+					.align(Alignment.TopCenter)
+					.fillMaxWidth()
+					.height(340.dp)
+					.background(
+						Brush.verticalGradient(
+							listOf(AppAccentText.copy(alpha = 0.08f), Color.Transparent)
+						)
+					)
+			)
 			Column(
 				modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
 				horizontalAlignment = Alignment.CenterHorizontally,
@@ -344,13 +355,18 @@ fun LoginScreen(
 private fun BrandHeader() {
 	Column(
 		horizontalAlignment = Alignment.CenterHorizontally,
-		verticalArrangement = Arrangement.spacedBy(10.dp)
+		verticalArrangement = Arrangement.spacedBy(12.dp)
 	) {
-		androidx.compose.foundation.Canvas(Modifier.size(52.dp)) {
-			drawCircle(AppAccentText.copy(alpha = 0.15f))
-			drawCircle(AppAccentText, size.minDimension * 0.32f,
-				style = androidx.compose.ui.graphics.drawscope.Stroke(1.5.dp.toPx()))
-			drawCircle(AppAccentText, size.minDimension * 0.13f)
+		Box(Modifier.size(96.dp), contentAlignment = Alignment.Center) {
+			androidx.compose.foundation.Canvas(Modifier.size(96.dp)) {
+				drawCircle(AppAccentText.copy(alpha = 0.10f), radius = size.minDimension * 0.5f)
+				drawCircle(AppAccentText.copy(alpha = 0.18f), radius = size.minDimension * 0.38f)
+				drawCircle(AppAccentText.copy(alpha = 0.35f), radius = size.minDimension * 0.30f,
+					style = androidx.compose.ui.graphics.drawscope.Stroke(1.2.dp.toPx()))
+				drawCircle(AppAccentText, radius = size.minDimension * 0.30f,
+					style = androidx.compose.ui.graphics.drawscope.Stroke(1.8.dp.toPx()))
+				drawCircle(AppAccentText, radius = size.minDimension * 0.12f)
+			}
 		}
 
 		Text(
@@ -377,6 +393,7 @@ private fun NeumorphicSurface(
 ) {
 	Box(
 		modifier = modifier
+			.shadow(elevation = 6.dp, shape = shape, clip = false)
 			.background(AppSurface, shape)
 			.padding(contentPadding)
 	) {

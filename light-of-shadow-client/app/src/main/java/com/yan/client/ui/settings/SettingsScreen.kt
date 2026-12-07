@@ -8,14 +8,18 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -105,7 +109,7 @@ fun SettingsScreen(
                 }
             }
 
-            SettingsGroup(title = "外观") {
+            SettingsGroup(title = "外观", icon = com.yan.client.ui.theme.AppIcons.Contrast) {
                 Text(
                     text = "主题模式",
                     color = AppText,
@@ -122,32 +126,39 @@ fun SettingsScreen(
                 ) {
                     val current = AppThemeState.mode.value
                     listOf(
-                        ThemeMode.SYSTEM to "跟随系统",
-                        ThemeMode.LIGHT to "浅色",
-                        ThemeMode.DARK to "深色"
-                    ).forEach { (mode, label) ->
+                        Triple(ThemeMode.SYSTEM, "跟随系统", com.yan.client.ui.theme.AppIcons.Contrast),
+                        Triple(ThemeMode.LIGHT, "浅色", com.yan.client.ui.theme.AppIcons.Sun),
+                        Triple(ThemeMode.DARK, "深色", com.yan.client.ui.theme.AppIcons.Moon)
+                    ).forEach { (mode, label, icon) ->
                         val selected = current == mode
-                        Box(
+                        Column(
                             modifier = Modifier
                                 .weight(1f)
-                                .height(44.dp)
+                                .height(72.dp)
                                 .background(
                                     if (selected) AppSoftFill else AppSurface,
-                                    RoundedCornerShape(14.dp)
+                                    RoundedCornerShape(16.dp)
                                 )
                                 .border(
                                     BorderStroke(
                                         1.dp,
                                         if (selected) AppAccent else AppTextMuted.copy(alpha = 0.25f)
                                     ),
-                                    RoundedCornerShape(14.dp)
+                                    RoundedCornerShape(16.dp)
                                 )
                                 .clickable {
                                     AppThemeState.mode.value = mode
                                     AppSettings.themeMode = mode
                                 },
-                            contentAlignment = Alignment.Center
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center
                         ) {
+                            Icon(
+                                icon, null,
+                                tint = if (selected) AppOnSoft else AppTextMuted,
+                                modifier = Modifier.size(22.dp)
+                            )
+                            Spacer(Modifier.height(4.dp))
                             Text(
                                 text = label,
                                 color = if (selected) AppOnSoft else AppTextMuted,
@@ -158,7 +169,7 @@ fun SettingsScreen(
                 }
             }
 
-            SettingsGroup(title = "导盲与语音") {
+            SettingsGroup(title = "导盲与语音", icon = com.yan.client.ui.theme.AppIcons.Volume) {
                 SettingsSwitchRow(
                     title = "语音播报",
                     subtitle = "朗读障碍物名称（如：行人、车辆）",
@@ -203,9 +214,9 @@ fun SettingsScreen(
                 }
             }
 
-            SettingsGroup(title = "我的记忆") { MemorySettings() }
+            SettingsGroup(title = "我的记忆", icon = com.yan.client.ui.theme.AppIcons.Sparkle) { MemorySettings() }
 
-            SettingsGroup(title = "账号") {
+            SettingsGroup(title = "账号", icon = com.yan.client.ui.theme.AppIcons.User) {
                 SettingsTextRow(
                     title = "当前账号",
                     value = AppSettings.account.ifBlank { "未登录" }
@@ -230,7 +241,7 @@ fun SettingsScreen(
                 }
             }
 
-            SettingsGroup(title = "关于") {
+            SettingsGroup(title = "关于", icon = com.yan.client.ui.theme.AppIcons.Brand) {
                 SettingsTextRow(title = "版本", value = "1.0.0")
                 SettingsTextRow(title = "协议", value = "Apache License 2.0")
                 SettingsTextRow(
@@ -245,14 +256,24 @@ fun SettingsScreen(
 @Composable
 private fun SettingsGroup(
     title: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
     content: @Composable () -> Unit
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Medium),
-            color = AppTextMuted
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                Modifier.size(32.dp).background(AppSoftFill, RoundedCornerShape(10.dp)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(icon, null, tint = AppOnSoft, modifier = Modifier.size(18.dp))
+            }
+            Spacer(Modifier.width(10.dp))
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Medium),
+                color = AppText
+            )
+        }
         Column(
             modifier = Modifier
                 .fillMaxWidth()
