@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -25,6 +26,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -980,8 +982,13 @@ private fun TopBar(onBack: () -> Unit) {
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        TextButton(onClick = onBack, contentPadding = PaddingValues(0.dp)) {
-            Text(text = stringResource(R.string.shop_back), color = AppAccent)
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.clickable(onClick = onBack)
+        ) {
+            Icon(com.yan.client.ui.theme.AppIcons.Back, null, tint = AppAccent, modifier = Modifier.size(20.dp))
+            Spacer(Modifier.width(4.dp))
+            Text(text = stringResource(R.string.shop_back), color = AppAccent, style = MaterialTheme.typography.titleSmall)
         }
 
         Text(
@@ -1051,21 +1058,27 @@ private fun TabBar(
     ) {
         ShopTab.entries.forEach { tab ->
             val selected = tab == currentTab
-            Box(
+            Row(
                 modifier = Modifier
                     .weight(1f)
                     .heightIn(min = 48.dp)
                     .background(if (selected) AppSoftFill else AppSurface, RoundedCornerShape(14.dp))
                     .selectable(selected = selected, role = Role.Tab, onClick = { onSelect(tab) }),
-                contentAlignment = Alignment.Center
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically
             ) {
+                val (label, icon) = when (tab) {
+                    ShopTab.Products -> stringResource(R.string.shop_tab_products) to com.yan.client.ui.theme.AppIcons.Tag
+                    ShopTab.Cart -> stringResource(R.string.shop_tab_cart) to com.yan.client.ui.theme.AppIcons.Cart
+                    ShopTab.Orders -> stringResource(R.string.shop_tab_orders) to com.yan.client.ui.theme.AppIcons.Receipt
+                    ShopTab.Guide -> stringResource(R.string.shop_tab_guide) to com.yan.client.ui.theme.AppIcons.Chat
+                }
+                Icon(icon, null,
+                    tint = if (selected) AppOnSoft else AppTextMuted,
+                    modifier = Modifier.size(17.dp))
+                Spacer(Modifier.width(5.dp))
                 Text(
-                    text = when (tab) {
-                        ShopTab.Products -> stringResource(R.string.shop_tab_products)
-                        ShopTab.Cart -> stringResource(R.string.shop_tab_cart)
-                        ShopTab.Orders -> stringResource(R.string.shop_tab_orders)
-                        ShopTab.Guide -> stringResource(R.string.shop_tab_guide)
-                    },
+                    text = label,
                     color = if (selected) AppOnSoft else AppTextMuted,
                     style = MaterialTheme.typography.titleSmall
                 )
@@ -1136,7 +1149,7 @@ private fun ProductList(
                                 style = MaterialTheme.typography.labelMedium
                             )
                         }
-                        ActionButton(text = stringResource(R.string.shop_add_cart), onClick = { onAddCart(product) })
+                        ActionButton(text = stringResource(R.string.shop_add_cart), icon = com.yan.client.ui.theme.AppIcons.Add, onClick = { onAddCart(product) })
                     }
                 }
             }
@@ -1544,8 +1557,14 @@ private fun EmptyState(
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
+                Box(
+                    Modifier.size(52.dp).background(AppSoftFill, RoundedCornerShape(16.dp)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(com.yan.client.ui.theme.AppIcons.Search, null, tint = AppAccentText, modifier = Modifier.size(26.dp))
+                }
                 Text(title, color = AppTextMuted, style = MaterialTheme.typography.bodyLarge)
                 ActionButton(text = actionLabel, onClick = onAction)
             }
@@ -1558,6 +1577,7 @@ private fun GoldCard(modifier: Modifier = Modifier, content: @Composable () -> U
     Box(
         modifier = modifier
             .fillMaxWidth()
+            .shadow(elevation = 3.dp, shape = RoundedCornerShape(20.dp), clip = false)
             .background(AppSurface, RoundedCornerShape(20.dp))
             .padding(18.dp)
     ) {
@@ -1568,6 +1588,7 @@ private fun GoldCard(modifier: Modifier = Modifier, content: @Composable () -> U
 @Composable
 private fun ActionButton(
     text: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector? = null,
     onClick: () -> Unit
 ) {
     Button(
@@ -1579,6 +1600,10 @@ private fun ActionButton(
         ),
         elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp)
     ) {
+        if (icon != null) {
+            Icon(icon, null, modifier = Modifier.size(17.dp))
+            Spacer(Modifier.width(6.dp))
+        }
         Text(text = text)
     }
 }
